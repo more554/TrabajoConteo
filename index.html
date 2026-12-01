@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Demo interactiva de Matemática Discreta: disposiciones de una comisión directiva y Buscaminas.">
+<title>Comisión Directiva | Matemática Discreta</title>
+<style>
+/* =========================================================
+   1. VARIABLES, REINICIO Y ESTILOS GENERALES
+   ========================================================= */
+:root {
+  --bg: #0b1220;
+  --panel: #121e31;
+  --panel-2: #182840;
+  --line: #2a3d59;
+  --text: #edf5ff;
+  --muted: #9eb0c8;
+  --cyan: #48d6e8;
+  --blue: #4388f5;
+  --green: #43d6a0;
+  --red: #ff667d;
+  --yellow: #f7c85b;
+  --radius: 16px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at 15% 0%, #172b49 0, transparent 34%), var(--bg);
+  color: var(--text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+}
+button, select { font: inherit; }
+button { cursor: pointer; }
+.app { width: min(1440px, 100% - 32px); margin: 0 auto; padding: 26px 0 50px; }
+
+/* =========================================================
+   2. ENCABEZADO Y NAVEGACIÓN
+   ========================================================= */
+header { display:flex; align-items:center; justify-content:space-between; gap:20px; margin-bottom:25px; }
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-mark {
+  width:46px; height:46px; display:grid; place-items:center; border-radius:14px;
+  color:#071421; font-size:22px; font-weight:900;
+  background:linear-gradient(135deg,var(--cyan),#72a7ff);
+}
+.eyebrow { color:var(--cyan); font-size:11px; letter-spacing:2px; font-weight:800; text-transform:uppercase; }
+h1 { font-size:clamp(20px,3vw,29px); margin:3px 0 0; }
+.header-note { color:var(--muted); font-size:13px; text-align:right; }
+.tabs { display:flex; gap:8px; padding:6px; background:#0e192a; border:1px solid var(--line); border-radius:14px; width:max-content; max-width:100%; margin-bottom:22px; }
+.tab {
+  border:0; color:var(--muted); background:transparent; padding:11px 17px; border-radius:10px;
+  font-weight:700; font-size:13px;
+}
+.tab.active { background:var(--panel-2); color:var(--cyan); box-shadow:inset 0 0 0 1px #355271; }
+.view { display:none; }
+.view.active { display:block; }
+
+/* =========================================================
+   3. PANELES, FORMULARIOS Y BOTONES
+   ========================================================= */
+.panel { background:linear-gradient(145deg,rgba(24,40,64,.96),rgba(17,29,47,.96)); border:1px solid var(--line); border-radius:var(--radius); padding:20px; }
+.panel h2 { margin:0 0 5px; font-size:18px; }
+.sub { color:var(--muted); font-size:13px; line-height:1.55; margin:0 0 17px; }
+.layout { display:grid; grid-template-columns: minmax(280px,350px) minmax(0,1fr); gap:18px; align-items:start; }
+.field-label { display:block; color:#c7d7eb; font-size:12px; font-weight:800; margin:17px 0 8px; }
+select {
+  width:100%; background:#0c1727; color:var(--text); border:1px solid var(--line);
+  border-radius:10px; padding:11px 12px; outline:none;
+}
+select:focus { border-color:var(--cyan); }
+.people-list { display:grid; gap:7px; max-height:340px; overflow:auto; padding-right:4px; }
+.person {
+  display:flex; align-items:center; gap:9px; padding:8px 10px; border-radius:9px;
+  background:#101d30; color:#dce8f7; font-size:12px;
+}
+.person input { accent-color:var(--cyan); width:15px; height:15px; }
+.btn {
+  border:0; border-radius:10px; padding:11px 14px; font-weight:800; font-size:12px;
+  color:#061321; background:var(--cyan);
+}
+.btn.secondary { color:var(--text); background:#263b58; border:1px solid #3a5273; }
+.btn:disabled { opacity:.45; cursor:not-allowed; }
+.actions { display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+.hint { color:var(--muted); font-size:11px; line-height:1.5; margin-top:12px; }
+.stats { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:16px; }
+.stat { background:#0e1a2b; border:1px solid var(--line); border-radius:12px; padding:13px; }
+.stat span { display:block; color:var(--muted); font-size:11px; }
+.stat strong { display:block; font-size:22px; margin-top:5px; color:var(--cyan); overflow-wrap:anywhere; }
+.notice { padding:11px 13px; border-radius:10px; background:#142b3b; border:1px solid #28536a; color:#bcecf1; font-size:12px; line-height:1.5; margin:12px 0; }
+.notice.warn { background:#33291a; border-color:#71552b; color:#ffe0a0; }
+.notice.error { background:#351e2a; border-color:#713447; color:#ffc1ca; }
+
+/* =========================================================
+   4. REPRESENTACIÓN GRÁFICA DE LA MESA
+   ========================================================= */
+.table-stage {
+  min-height:410px; display:grid; place-items:center; overflow:hidden; position:relative;
+  background:radial-gradient(ellipse at center,#1a2b42 0,#0e1929 70%);
+  border:1px solid var(--line); border-radius:14px; padding:20px;
+}
+.table-shape {
+  width:min(420px,75vw); height:min(300px,55vw); min-height:220px; position:relative;
+  display:grid; place-items:center; border:13px solid #8b623e; background:#704b30;
+  box-shadow:0 15px 30px #0008,inset 0 0 0 5px #a77a50;
+}
+.table-shape.round { width:min(310px,65vw); height:min(310px,65vw); border-radius:50%; }
+.table-shape.square { border-radius:24px; }
+.table-center { color:#f4d9b5; text-align:center; font-weight:900; letter-spacing:2px; font-size:13px; text-shadow:0 2px 3px #301b0d; }
+.seat {
+  position:absolute; width:92px; min-height:43px; transform:translate(-50%,-50%);
+  display:grid; place-items:center; text-align:center; padding:5px; border-radius:10px;
+  background:#263b58; border:2px solid #6b88ad; color:#eff7ff; font-size:10px; font-weight:800;
+  box-shadow:0 5px 12px #0008;
+}
+.seat.president { background:#174d5a; border:2px solid var(--cyan); color:#aaf7ff; }
+.seat.forbidden { border-color:var(--red); }
+.seat small { display:block; color:#c6d4e7; font-size:9px; font-weight:600; }
+.result-list { display:grid; gap:8px; margin-top:14px; }
+.arrangement { background:#0e1a2b; border:1px solid var(--line); border-radius:10px; padding:10px 12px; font-size:12px; line-height:1.6; }
+.arrangement b { color:var(--cyan); }
+.pager { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:13px; color:var(--muted); font-size:12px; }
+
+/* =========================================================
+   5. BUSCAMINAS: TABLERO Y ESTADOS DE CASILLAS
+   ========================================================= */
+.mine-layout { display:grid; grid-template-columns:minmax(0,1fr) 240px; gap:18px; align-items:start; }
+.board-wrap { overflow:auto; padding:8px; background:#0b1625; border:1px solid var(--line); border-radius:12px; }
+.mine-board {
+  display:grid; grid-template-columns:repeat(40, minmax(19px,1fr)); gap:2px;
+  width:100%; min-width:850px; user-select:none;
+}
+.cell {
+  aspect-ratio:1; min-width:0; border:1px solid #38506e; border-radius:3px;
+  background:#29405e; color:#dff7ff; padding:0; font-size:10px; font-weight:900;
+}
+.cell:hover:not(.open) { background:#3c5a7e; }
+.cell.open { background:#d6e1ec; color:#1b2a3c; border-color:#c2d0df; cursor:default; }
+.cell.flag { color:#ffdb70; }
+.cell.mine { background:#a83b52; color:white; }
+.mine-side .stat { margin-bottom:9px; }
+.mine-side .stat strong { font-size:25px; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; color:var(--muted); font-size:11px; margin-top:10px; }
+.legend span { display:flex; align-items:center; gap:5px; }
+.legend i { width:11px; height:11px; display:inline-block; border-radius:3px; background:#29405e; }
+.legend .open-key { background:#d6e1ec; }
+.legend .flag-key { background:#ffdb70; }
+footer { color:#70839d; font-size:11px; text-align:center; padding-top:24px; }
+@media(max-width:900px) {
+  .layout,.mine-layout { grid-template-columns:1fr; }
+  .mine-side { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .mine-side .stat { margin:0; }
+}
+@media(max-width:600px) {
+  .app { width:min(100% - 20px,1440px); padding-top:16px; }
+  header { align-items:flex-start; }
+  .header-note { display:none; }
+  .tabs { width:100%; }
+  .tab { flex:1; padding:10px 7px; font-size:11px; }
+  .panel { padding:14px; }
+  .stats { grid-template-columns:1fr; }
+  .stat { padding:10px; }
+  .stat strong { font-size:18px; }
+  .table-stage { min-height:340px; padding:8px; }
+  .seat { width:76px; font-size:9px; }
+  .mine-side { grid-template-columns:1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- =====================================================
+       6. ENCABEZADO: IDENTIDAD DEL PROYECTO
+       ===================================================== -->
+  <header>
+    <div class="brand">
+      <div class="brand-mark">MD</div>
+      <div>
+        <div class="eyebrow">Escuela Técnica N°1 · Monte Hermoso</div>
+        <h1>Comisión Directiva</h1>
+      </div>
+    </div>
+    <div class="header-note">Matemática Discreta<br>6° 3ra · Demo interactiva</div>
+  </header>
+
+  <!-- =====================================================
+       7. NAVEGACIÓN ENTRE LOS DOS MÓDULOS
+       ===================================================== -->
+  <nav class="tabs" aria-label="Secciones de la aplicación">
+    <button class="tab active" data-view="combinatoria">01 · Disposiciones</button>
+    <button class="tab" data-view="minas">02 · Buscaminas</button>
+  </nav>
+
+  <!-- =====================================================
+       8. MÓDULO COMBINATORIO: ENTRADAS Y RESTRICCIONES
+       ===================================================== -->
+  <main>
+    <section id="combinatoria" class="view active">
+      <div class="layout">
+        <aside class="panel">
+          <h2>Configuración</h2>
+          <p class="sub">Elegí quiénes están presentes y definí las restricciones del presidente.</p>
+
+          <label class="field-label" for="tableType">Tipo de mesa</label>
+          <select id="tableType">
+            <option value="round">Mesa redonda</option>
+            <option value="square">Mesa cuadrada</option>
+          </select>
+
+          <label class="field-label">Integrantes presentes <span id="presentCount">(0)</span></label>
+          <div id="peopleList" class="people-list"></div>
+
+          <label class="field-label" for="forbidden1">Primer integrante que el presidente no quiere cerca</label>
+          <select id="forbidden1"><option value="">Ninguno</option></select>
+
+          <label class="field-label" for="forbidden2">Segundo integrante (opcional)</label>
+          <select id="forbidden2"><option value="">Ninguno</option></select>
+
+          <div class="actions">
+            <button class="btn" id="countBtn">Calcular conteo</button>
+            <button class="btn secondary" id="listBtn">Listar disposiciones</button>
+          </div>
+          <p class="hint">El presidente permanece fijo en la posición 0 para evitar contar varias veces la misma disposición por rotación.</p>
+          <div id="validation" aria-live="polite"></div>
+        </aside>
+
+        <!-- =================================================
+             9. RESULTADOS: CONTEO, MESA Y LISTADO PAGINADO
+             ================================================= -->
+        <section class="panel">
+          <h2>Resultado de la distribución</h2>
+          <p class="sub">La mesa muestra una disposición válida. El listado permite recorrer otras distribuciones.</p>
+          <div class="stats">
+            <div class="stat"><span>Integrantes presentes</span><strong id="statN">—</strong></div>
+            <div class="stat"><span>Disposiciones válidas</span><strong id="statTotal">—</strong></div>
+            <div class="stat"><span>Restricciones activas</span><strong id="statRules">—</strong></div>
+          </div>
+          <div id="tableStage" class="table-stage">
+            <div class="table-shape round" id="tableShape"><div class="table-center">COMISIÓN<br>DIRECTIVA</div></div>
+          </div>
+          <div id="listOutput" class="result-list"></div>
+          <div id="pager" class="pager" hidden>
+            <span id="pageLabel"></span>
+            <div class="actions" style="margin:0">
+              <button class="btn secondary" id="prevPage">Anterior</button>
+              <button class="btn secondary" id="nextPage">Siguiente</button>
+            </div>
+          </div>
+          <div class="hint">Nota: la mesa representa las posiciones en orden alrededor del perímetro. En una mesa cuadrada, las sillas se distribuyen alrededor de sus cuatro lados.</div>
+        </section>
+      </div>
+    </section>
+
+    <!-- =====================================================
+         10. MÓDULO BUSCAMINAS: TABLERO 40 x 40
+         ===================================================== -->
+    <section id="minas" class="view">
+      <div class="panel">
+        <h2>Buscaminas de la Comisión</h2>
+        <p class="sub">El tablero contiene 40 × 40 casillas y exactamente tantas minas como integrantes presentes.</p>
+        <div class="mine-layout">
+          <div>
+            <div class="board-wrap"><div id="mineBoard" class="mine-board" aria-label="Tablero de Buscaminas"></div></div>
+            <div class="legend">
+              <span><i></i> Cerrada</span><span><i class="open-key"></i> Abierta</span><span><i class="flag-key"></i> Bandera</span>
+            </div>
+          </div>
+          <aside class="mine-side">
+            <div class="stat"><span>Minas totales</span><strong id="mineTotal">—</strong></div>
+            <div class="stat"><span>Minas restantes</span><strong id="mineRemaining">—</strong></div>
+            <div class="stat"><span>Integrantes presentes</span><strong id="mineMembers">—</strong></div>
+            <div class="stat"><span>Estado</span><strong id="mineStatus" style="font-size:16px">Sin iniciar</strong></div>
+            <div style="grid-column:1/-1">
+              <button class="btn" id="newGame" style="width:100%">Nuevo tablero</button>
+              <p class="hint">Clic: abrir casilla. Clic derecho: colocar o quitar una bandera. Al abrir un cero se descubren automáticamente las casillas vecinas sin minas (flood-fill).</p>
+              <div id="mineMessage" class="notice">Configurá los integrantes en la sección Disposiciones y luego iniciá una partida.</div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>Proyecto de Matemática Discreta · Comisión Directiva · Versión demostrativa</footer>
+</div>
+
+<script>
+"use strict";
+
+/* =========================================================
+   11. DATOS: LOS 20 CARGOS DE LA COMISIÓN
+   Cada integrante tiene un identificador estable y un nombre.
+   ========================================================= */
+const members = [
+  "Presidente", "Vicepresidente 1", "Vicepresidente 2",
+  "Secretario general", "Secretario de Actas",
+  "Secretario de Relaciones Institucionales", "Prosecretario",
+  "Tesorero", "Protesorero", "Vocal Titular 1", "Vocal Titular 2",
+  "Vocal Titular 3", "Vocal Suplente 1", "Vocal Suplente 2",
+  "Vocal Suplente 3", "Responsable de Tesorería Adjunta",
+  "Responsable de Prensa y Comunicación", "Responsable de Eventos y Proyectos",
+  "Responsable de Infraestructura y Mantenimiento",
+  "Responsable de Tesorería de Socios"
+];
+const PAGE_SIZE = 20;
+const MAX_LIST_RESULTS = 5000;
+let currentPage = 0;
+let listedArrangements = [];
+let currentArrangement = [];
+let exactTotal = 0;
+
+const $ = id => document.getElementById(id);
+const peopleList = $("peopleList");
+
+/* =========================================================
+   12. CONSTRUCCIÓN DINÁMICA DEL FORMULARIO
+   El presidente se marca como obligatorio y no se puede quitar.
+   ========================================================= */
+members.forEach((name, index) => {
+  const label = document.createElement("label");
+  label.className = "person";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  input.value = String(index);
+  input.checked = index === 0 || [1,2,3,4,7,9,10].includes(index);
+  input.disabled = index === 0;
+  input.addEventListener("change", updatePresentCount);
+  const span = document.createElement("span");
+  span.textContent = name;
+  label.append(input, span);
+  peopleList.append(label);
+});
+function getPresent() {
+  return [...peopleList.querySelectorAll("input:checked")].map(input => Number(input.value));
+}
+function updatePresentCount() {
+  $("presentCount").textContent = `(${getPresent().length})`;
+}
+updatePresentCount();
+
+/* =========================================================
+   13. SELECTORES DE PERSONAS PROHIBIDAS
+   Se muestran todos los cargos, incluso si están ausentes.
+   Los ausentes no afectan el cálculo combinatorio.
+   ========================================================= */
+function populateForbiddenSelect(select) {
+  members.forEach((name, index) => {
+    if (index === 0) return;
+    const option = document.createElement("option");
+    option.value = String(index);
+    option.textContent = name;
+    select.append(option);
+  });
+}
+populateForbiddenSelect($("forbidden1"));
+populateForbiddenSelect($("forbidden2"));
+
+/* =========================================================
+   14. VALIDACIÓN DE ENTRADAS
+   La demo acepta n=4 y n=5 para permitir las pruebas pedidas.
+   El rango operativo indicado en el enunciado es 6 <= n <= 20.
+   ========================================================= */
+function readConfiguration() {
+  const present = getPresent();
+  const f1 = $("forbidden1").value;
+  const f2 = $("forbidden2").value;
+  const forbidden = [...new Set([f1, f2].filter(Boolean).map(Number))]
+    .filter(id => present.includes(id));
+  const errors = [];
+  if (!present.includes(0)) errors.push("El presidente debe estar presente.");
+  if (present.length < 4 || present.length > 20) errors.push("Para esta demo se requieren entre 4 y 20 integrantes.");
+  if (f1 && f2 && f1 === f2) errors.push("Elegí dos integrantes diferentes como máximo.");
+  $("validation").innerHTML = "";
+  if (present.length >= 4 && present.length < 6) {
+    $("validation").innerHTML = '<div class="notice warn">Prueba válida para el informe, pero fuera del rango operativo 6–20 del enunciado.</div>';
+  }
+  if (errors.length) {
+    $("validation").innerHTML = `<div class="notice error">${errors.join("<br>")}</div>`;
+    return null;
+  }
+  return { present, forbidden, tableType: $("tableType").value };
+}
+
+/* =========================================================
+   15. LÓGICA COMBINATORIA: CONTEO DIRECTO
+   Fijamos al presidente en la posición 0.
+   Las posiciones prohibidas son:
+   - 1 y n-1 (adyacentes al presidente).
+   - n/2 cuando n es par (enfrente).
+   Si r personas prohibidas están presentes, las ubicaciones
+   permitidas para ellas son m-q. Se cuentan sus ubicaciones
+   y luego se permutan libremente los demás integrantes:
+   P(m-q,r) * (m-r)!.
+   ========================================================= */
+function factorial(n) {
+  let value = 1n;
+  for (let i = 2n; i <= BigInt(n); i++) value *= i;
+  return value;
+}
+function fallingFactorial(n, r) {
+  let value = 1n;
+  for (let i = 0; i < r; i++) value *= BigInt(n - i);
+  return value;
+}
+function countArrangements(n, forbiddenCount) {
+  const m = n - 1;
+  const forbiddenSeats = 2 + (n % 2 === 0 ? 1 : 0);
+  const allowedSeats = m - forbiddenSeats;
+  if (forbiddenCount > allowedSeats) return 0n;
+  return fallingFactorial(allowedSeats, forbiddenCount) * factorial(m - forbiddenCount);
+}
+
+/* =========================================================
+   16. BACKTRACKING: GENERACIÓN DE DISPOSICIONES
+   Construye una disposición de izquierda a derecha.
+   Descarta inmediatamente una opción si la persona prohibida
+   intenta ocupar una posición no permitida.
+   Se limita la demo a 5000 resultados para evitar congelar
+   el navegador; el conteo exacto no tiene ese límite.
+   ========================================================= */
+function generateArrangements(present, forbidden, limit) {
+  const n = present.length;
+  const people = present.filter(id => id !== 0);
+  const forbiddenSeats = new Set([1, n - 1]);
+  if (n % 2 === 0) forbiddenSeats.add(n / 2);
+  const result = [];
+  const arrangement = [0];
+  const used = new Set([0]);
+  let stopped = false;
+
+  function backtrack(position) {
+    if (result.length >= limit) { stopped = true; return; }
+    if (position === n) {
+      result.push([...arrangement]);
+      return;
+    }
+    for (const person of people) {
+      if (used.has(person)) continue;
+      if (forbidden.includes(person) && forbiddenSeats.has(position)) continue;
+      used.add(person);
+      arrangement[position] = person;
+      backtrack(position + 1);
+      used.delete(person);
+      if (stopped) return;
+    }
+  }
+  backtrack(1);
+  return { result, truncated: stopped };
+}
+
+/* =========================================================
+   17. VISUALIZACIÓN DE LA MESA
+   Convierte cada posición de la disposición en coordenadas
+   alrededor de un círculo o rectángulo.
+   ========================================================= */
+function renderTable(arrangement, type, forbidden) {
+  const shape = $("tableShape");
+  shape.className = `table-shape ${type}`;
+  shape.innerHTML = '<div class="table-center">COMISIÓN<br>DIRECTIVA</div>';
+  const n = arrangement.length;
+  const stageWidth = shape.clientWidth;
+  const stageHeight = shape.clientHeight;
+  arrangement.forEach((memberId, position) => {
+    let x, y;
+    if (type === "round") {
+      const angle = -Math.PI / 2 + (2 * Math.PI * position / n);
+      x = 50 + 50 * Math.cos(angle);
+      y = 50 + 50 * Math.sin(angle);
+    } else {
+      // Distribución uniforme alrededor del perímetro rectangular.
+      const t = position / n;
+      const perimeter = 2 * (stageWidth + stageHeight);
+      const distance = t * perimeter;
+      if (distance < stageWidth) { x = distance / stageWidth * 100; y = 0; }
+      else if (distance < stageWidth + stageHeight) { x = 100; y = (distance-stageWidth)/stageHeight*100; }
+      else if (distance < 2*stageWidth + stageHeight) { x = 100-(distance-stageWidth-stageHeight)/stageWidth*100; y = 100; }
+      else { x = 0; y = 100-(distance-2*stageWidth-stageHeight)/stageHeight*100; }
+    }
+    const seat = document.createElement("div");
+    seat.className = "seat" + (position === 0 ? " president" : "") + (forbidden.includes(memberId) ? " forbidden" : "");
+    seat.style.left = `${x}%`;
+    seat.style.top = `${y}%`;
+    seat.innerHTML = `<span>${members[memberId]}${position === 0 ? "<small>POSICIÓN 0</small>" : ""}</span>`;
+    shape.append(seat);
+  });
+}
+
+/* =========================================================
+   18. RESULTADOS Y PAGINACIÓN
+   El cálculo exacto se muestra por separado del listado limitado.
+   ========================================================= */
+function runCalculation(shouldList) {
+  const config = readConfiguration();
+  if (!config) return;
+  const { present, forbidden, tableType } = config;
+  const n = present.length;
+  exactTotal = countArrangements(n, forbidden.length);
+  $("statN").textContent = n;
+  $("statTotal").textContent = exactTotal.toLocaleString("es-AR");
+  $("statRules").textContent = forbidden.length;
+  $("listOutput").innerHTML = "";
+  $("pager").hidden = true;
+
+  if (!shouldList) {
+    const sample = generateArrangements(present, forbidden, 1).result[0] || [0];
+    currentArrangement = sample;
+    renderTable(sample, tableType, forbidden);
+    return;
+  }
+
+  const generated = generateArrangements(present, forbidden, MAX_LIST_RESULTS + 1);
+  listedArrangements = generated.result.slice(0, MAX_LIST_RESULTS);
+  currentPage = 0;
+  if (listedArrangements.length) {
+    currentArrangement = listedArrangements[0];
+    renderTable(currentArrangement, tableType, forbidden);
+    renderPage();
+  } else {
+    $("listOutput").innerHTML = '<div class="notice warn">No hay disposiciones que cumplan las restricciones seleccionadas.</div>';
+  }
+  if (generated.truncated || exactTotal > BigInt(MAX_LIST_RESULTS)) {
+    $("listOutput").insertAdjacentHTML("beforeend",
+      `<div class="notice warn">Se muestran hasta ${MAX_LIST_RESULTS.toLocaleString("es-AR")} disposiciones en esta demo. El conteo exacto es ${exactTotal.toLocaleString("es-AR")}. Para n grande conviene contar sin listar todas las permutaciones.</div>`);
+  }
+}
+function renderPage() {
+  const start = currentPage * PAGE_SIZE;
+  const pageItems = listedArrangements.slice(start, start + PAGE_SIZE);
+  $("listOutput").innerHTML = "";
+  pageItems.forEach((arrangement, index) => {
+    const item = document.createElement("div");
+    item.className = "arrangement";
+    const names = arrangement.map(id => members[id]).join(" → ");
+    item.innerHTML = `<b>Disposición ${start + index + 1}:</b><br>${names}`;
+    item.addEventListener("click", () => {
+      currentArrangement = arrangement;
+      renderTable(arrangement, $("tableType").value, readConfiguration()?.forbidden || []);
+    });
+    item.style.cursor = "pointer";
+    $("listOutput").append(item);
+  });
+  const pages = Math.max(1, Math.ceil(listedArrangements.length / PAGE_SIZE));
+  $("pager").hidden = listedArrangements.length <= PAGE_SIZE;
+  $("pageLabel").textContent = `Página ${currentPage + 1} de ${pages}`;
+  $("prevPage").disabled = currentPage === 0;
+  $("nextPage").disabled = currentPage >= pages - 1;
+}
+$("countBtn").addEventListener("click", () => runCalculation(false));
+$("listBtn").addEventListener("click", () => runCalculation(true));
+$("prevPage").addEventListener("click", () => { currentPage--; renderPage(); });
+$("nextPage").addEventListener("click", () => { currentPage++; renderPage(); });
+
+/* =========================================================
+   19. NAVEGACIÓN: CAMBIO ENTRE COMBINATORIA Y BUSCAMINAS
+   ========================================================= */
+document.querySelectorAll(".tab").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(tab => tab.classList.toggle("active", tab === button));
+    document.querySelectorAll(".view").forEach(view => view.classList.toggle("active", view.id === button.dataset.view));
+  });
+});
+
+/* =========================================================
+   20. BUSCAMINAS: ESTADO DEL JUEGO Y GENERACIÓN DEL TABLERO
+   El tablero se guarda como una matriz de objetos.
+   Las minas se ubican aleatoriamente sin reemplazo.
+   ========================================================= */
+const ROWS = 40, COLS = 40;
+let board = [], gameOver = false, flags = 0, opened = 0, mineCount = 0;
+function createEmptyBoard() {
+  return Array.from({length:ROWS}, () =>
+    Array.from({length:COLS}, () => ({mine:false, adjacent:0, open:false, flagged:false}))
+  );
+}
+function neighbors(row, col) {
+  const result = [];
+  for (let dr=-1; dr<=1; dr++) for (let dc=-1; dc<=1; dc++) {
+    if (dr===0 && dc===0) continue;
+    const r=row+dr, c=col+dc;
+    if (r>=0 && r<ROWS && c>=0 && c<COLS) result.push([r,c]);
+  }
+  return result;
+}
+function placeMines(count) {
+  // Fisher-Yates sobre índices: cada casilla tiene la misma probabilidad.
+  const positions = Array.from({length:ROWS*COLS}, (_,i)=>i);
+  for (let i=positions.length-1; i>0; i--) {
+    const j=Math.floor(Math.random()*(i+1));
+    [positions[i],positions[j]]=[positions[j],positions[i]];
+  }
+  positions.slice(0,count).forEach(index => {
+    const r=Math.floor(index/COLS), c=index%COLS;
+    board[r][c].mine=true;
+  });
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+    if (!board[r][c].mine) {
+      board[r][c].adjacent=neighbors(r,c).filter(([nr,nc])=>board[nr][nc].mine).length;
+    }
+  }
+}
+
+/* =========================================================
+   21. RENDER DEL TABLERO
+   Se crea un botón por casilla. La clase CSS refleja su estado.
+   ========================================================= */
+function renderBoard() {
+  const container=$("mineBoard");
+  const fragment=document.createDocumentFragment();
+  for (let r=0;r<ROWS;r++) for (let c=0;c<COLS;c++) {
+    const cell=board[r][c];
+    const button=document.createElement("button");
+    button.className="cell";
+    button.type="button";
+    button.setAttribute("aria-label",`Fila ${r+1}, columna ${c+1}`);
+    if (cell.open) {
+      button.classList.add("open");
+      if (cell.mine) { button.classList.add("mine"); button.textContent="✹"; }
+      else if (cell.adjacent>0) {
+        button.textContent=cell.adjacent;
+        button.style.color=({1:"#2563eb",2:"#16834b",3:"#dc3545",4:"#6538a5",5:"#9b4a20",6:"#168b91",7:"#263448",8:"#64748b"})[cell.adjacent];
+      }
+    } else if (cell.flagged) {
+      button.classList.add("flag");
+      button.textContent="⚑";
+    }
+    button.addEventListener("click",()=>openCell(r,c));
+    button.addEventListener("contextmenu",event=>{event.preventDefault();toggleFlag(r,c);});
+    fragment.append(button);
+  }
+  container.replaceChildren(fragment);
+  $("mineRemaining").textContent=Math.max(0,mineCount-flags);
+}
+
+/* =========================================================
+   22. MECÁNICA: ABRIR CASILLAS Y FLOOD-FILL
+   Se usa una cola iterativa para evitar desbordamiento de pila.
+   Las casillas con números detienen la expansión.
+   ========================================================= */
+function openCell(row,col) {
+  if (gameOver) return;
+  const cell=board[row][col];
+  if (cell.open || cell.flagged) return;
+  if (cell.mine) {
+    cell.open=true;
+    gameOver=true;
+    revealAllMines();
+    $("mineStatus").textContent="Perdiste";
+    $("mineMessage").className="notice error";
+    $("mineMessage").textContent="Encontraste una mina. Podés iniciar un nuevo tablero.";
+    renderBoard();
+    return;
+  }
+  const queue=[[row,col]];
+  while(queue.length) {
+    const [r,c]=queue.shift();
+    const current=board[r][c];
+    if (current.open || current.flagged || current.mine) continue;
+    current.open=true;
+    opened++;
+    if (current.adjacent===0) {
+      neighbors(r,c).forEach(([nr,nc])=>{
+        const next=board[nr][nc];
+        if (!next.open && !next.flagged && !next.mine) queue.push([nr,nc]);
+      });
+    }
+  }
+  if (opened===ROWS*COLS-mineCount) {
+    gameOver=true;
+    $("mineStatus").textContent="Ganaste";
+    $("mineMessage").className="notice";
+    $("mineMessage").textContent="¡Excelente! Abriste todas las casillas sin minas.";
+  }
+  renderBoard();
+}
+function toggleFlag(row,col) {
+  if (gameOver) return;
+  const cell=board[row][col];
+  if (cell.open) return;
+  if (!cell.flagged && flags>=mineCount) return;
+  cell.flagged=!cell.flagged;
+  flags += cell.flagged ? 1 : -1;
+  renderBoard();
+}
+function revealAllMines() {
+  board.forEach(row=>row.forEach(cell=>{if(cell.mine) cell.open=true;}));
+}
+
+/* =========================================================
+   23. INICIAR PARTIDA
+   La cantidad de minas se toma de la cantidad de integrantes
+   presentes al momento de pulsar "Nuevo tablero".
+   ========================================================= */
+function startGame() {
+  const present=getPresent();
+  if (present.length<4 || present.length>20) {
+    $("mineMessage").className="notice error";
+    $("mineMessage").textContent="Seleccioná entre 4 y 20 integrantes en la sección Disposiciones.";
+    return;
+  }
+  mineCount=present.length;
+  board=createEmptyBoard();
+  flags=0; opened=0; gameOver=false;
+  placeMines(mineCount);
+  $("mineTotal").textContent=mineCount;
+  $("mineRemaining").textContent=mineCount;
+  $("mineMembers").textContent=present.length;
+  $("mineStatus").textContent="En juego";
+  $("mineMessage").className="notice";
+  $("mineMessage").textContent=`Tablero nuevo: ${mineCount} minas distribuidas aleatoriamente.`;
+  renderBoard();
+}
+$("newGame").addEventListener("click",startGame);
+
+/* =========================================================
+   24. INICIALIZACIÓN
+   Calcula una primera distribución de muestra al cargar.
+   El Buscaminas se genera cuando el usuario lo solicita.
+   ========================================================= */
+runCalculation(false);
+</script>
+</body>
+</html>

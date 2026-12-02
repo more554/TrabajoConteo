@@ -1,0 +1,1923 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Comisión Directiva & Buscaminas — Matemática Discreta (6° 3ra - E.E.S.T N° 1)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              850: '#151e2e',
+              925: '#0b101b',
+              950: '#070a12',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos personalizados para barras de desplazamiento, celdas de Buscaminas y detalles SVG */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0b101b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1e293b;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #334155;
+    }
+
+    .mine-cell {
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.08s ease, transform 0.05s ease;
+    }
+    .mine-cell:active:not(.revealed) {
+      transform: scale(0.92);
+    }
+
+    /* Colores clásicos de números en Buscaminas */
+    .num-1 { color: #38bdf8; } /* sky-400 */
+    .num-2 { color: #4ade80; } /* green-400 */
+    .num-3 { color: #f87171; } /* red-400 */
+    .num-4 { color: #818cf8; } /* indigo-400 */
+    .num-5 { color: #fb923c; } /* orange-400 */
+    .num-6 { color: #2dd4bf; } /* teal-400 */
+    .num-7 { color: #e879f9; } /* fuchsia-400 */
+    .num-8 { color: #94a3b8; } /* slate-400 */
+
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(245, 158, 11, 0.45)); }
+      50% { filter: drop-shadow(0 0 12px rgba(245, 158, 11, 0.8)); }
+    }
+    .president-glow {
+      animation: pulseGlow 2.8s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-amber-500/30 selection:text-amber-200">
+
+  <!-- ===================================================================== -->
+  <!-- ENCABEZADO SUPERIOR                                                   -->
+  <!-- ===================================================================== -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-[1600px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-bold text-lg shrink-0">
+          ∑
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-snug">
+            Comisión Directiva &amp; Buscaminas — Matemática Discreta <span class="text-amber-400 font-semibold">(6° 3ra - E.E.S.T N° 1)</span>
+          </h1>
+          <p class="text-xs text-slate-400">
+            Escuela Técnica N° 1 — Monte Hermoso · Permutaciones con simetrías, restricciones y grafos/grillas
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btnOpenBenchmark" type="button"
+          class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-sky-300 flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18m-9-4v8m-7 0h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          Tabla de Pruebas n=4..20
+        </button>
+        <button id="btnOpenExport" type="button"
+          class="px-3.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs sm:text-sm font-medium text-emerald-300 flex items-center gap-2 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+          </svg>
+          Exportar resultados (TXT)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- CONTENEDOR PRINCIPAL (DASHBOARD 2 COLUMNAS EN ESCRITORIO)             -->
+  <!-- ===================================================================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5">
+
+    <!-- =================================================================== -->
+    <!-- COLUMNA IZQUIERDA: ENTRADA, CONFIGURACIÓN Y VALIDACIÓN (4 cols)     -->
+    <!-- =================================================================== -->
+    <aside class="lg:col-span-4 space-y-4">
+
+      <!-- Tarjeta 1: Selección de Miembros Presentes -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+              1. Miembros Presentes
+            </h2>
+            <p class="text-xs text-slate-400 mt-0.5">Presidente obligatorio · Rango válido: <span id="rangeLabel" class="font-mono text-slate-200">6 ≤ n ≤ 20</span></p>
+          </div>
+          <div class="px-3 py-1 rounded-xl bg-slate-950 border border-slate-800 text-right">
+            <span class="text-[10px] uppercase text-slate-400 block">Presentes (n)</span>
+            <span id="presentCountBadge" class="font-mono text-lg font-bold text-amber-400">8</span>
+          </div>
+        </div>
+
+        <!-- Botones rápidos de selección -->
+        <div class="flex flex-wrap items-center gap-1.5 mb-3">
+          <span class="text-xs text-slate-400 mr-1">Preajustes:</span>
+          <button type="button" data-preset="4" class="preset-btn hidden px-2 py-1 rounded-md bg-purple-950/70 hover:bg-purple-900 border border-purple-700/60 text-xs font-mono text-purple-200 transition cursor-pointer">n=4</button>
+          <button type="button" data-preset="5" class="preset-btn hidden px-2 py-1 rounded-md bg-purple-950/70 hover:bg-purple-900 border border-purple-700/60 text-xs font-mono text-purple-200 transition cursor-pointer">n=5</button>
+          <button type="button" data-preset="6" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">n=6</button>
+          <button type="button" data-preset="8" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">n=8</button>
+          <button type="button" data-preset="10" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">n=10</button>
+          <button type="button" data-preset="12" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">n=12</button>
+          <button type="button" data-preset="16" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">n=16</button>
+          <button type="button" data-preset="20" class="preset-btn px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-slate-200 transition cursor-pointer">Todos (20)</button>
+        </div>
+
+        <!-- Lista con scroll de los 20 cargos -->
+        <div id="membersChecklist" class="max-h-60 overflow-y-auto pr-1 space-y-1 border border-slate-800/80 rounded-xl p-2 bg-slate-950/60">
+          <!-- Renderizado dinámicamente por JS -->
+        </div>
+
+        <!-- Toggle Modo Pruebas Informe (habilita n=4 y n=5 para el entregable 5) -->
+        <div class="mt-3 pt-2.5 border-t border-slate-800/80 flex items-center justify-between gap-2">
+          <label for="toggleBenchmarkMode" class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer select-none">
+            <input id="toggleBenchmarkMode" type="checkbox" class="w-4 h-4 rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-amber-500/40" />
+            <span>Modo Pruebas Informe (habilitar <code class="text-purple-300">n=4</code> y <code class="text-purple-300">n=5</code>)</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- Tarjeta 2: Restricciones del Presidente y Geometría de Mesa -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3.5">
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          2. Restricciones y Mesa
+        </h2>
+
+        <!-- Selectores de hasta 2 miembros prohibidos -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="forbidden1" class="block text-xs font-medium text-slate-400 mb-1">Prohibido 1 (no lado/frente)</label>
+            <select id="forbidden1" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-amber-500">
+              <!-- Opciones cargadas por JS -->
+            </select>
+          </div>
+          <div>
+            <label for="forbidden2" class="block text-xs font-medium text-slate-400 mb-1">Prohibido 2 (opcional)</label>
+            <select id="forbidden2" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-amber-500">
+              <!-- Opciones cargadas por JS -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Estado de presencia de los prohibidos -->
+        <div id="forbiddenStatusBox" class="text-xs rounded-xl px-3 py-2 bg-slate-950 border border-slate-800 text-slate-300">
+          <!-- Mensaje dinámico sobre si los prohibidos están presentes o ausentes -->
+        </div>
+
+        <!-- Tipo de Mesa -->
+        <div>
+          <span class="block text-xs font-medium text-slate-400 mb-1.5">Tipo de Mesa (rotaciones equivalentes, Pres. = 0)</span>
+          <div class="grid grid-cols-2 gap-2">
+            <label class="cursor-pointer">
+              <input type="radio" name="tableShape" value="round" checked class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-700 bg-slate-950 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-center transition">
+                <div class="text-xs font-semibold text-slate-200">⭕ Mesa Redonda</div>
+                <div class="text-[10px] text-slate-400">Disposición circular</div>
+              </div>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="tableShape" value="square" class="peer sr-only" />
+              <div class="p-2.5 rounded-xl border border-slate-700 bg-slate-950 peer-checked:border-amber-500 peer-checked:bg-amber-500/10 text-center transition">
+                <div class="text-xs font-semibold text-slate-200">⬜ Mesa Cuadrada</div>
+                <div class="text-[10px] text-slate-400">4 lados distribuidos</div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <!-- Criterio para silla "enfrente" cuando n es impar -->
+        <div>
+          <label for="oddOppositeRule" class="block text-xs font-medium text-slate-400 mb-1">
+            Criterio "enfrente al Presidente" cuando <code class="text-amber-300">n</code> es impar:
+          </label>
+          <select id="oddOppositeRule" class="w-full rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 px-2.5 py-2 focus:outline-none focus:border-amber-500">
+            <option value="even_only">Opción A: Solo si n es par (posición exacta n/2)</option>
+            <option value="odd_two">Opción B: En n impar, 2 sillas centrales opuestas (⌊n/2⌋ y ⌈n/2⌉)</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Tarjeta 3: Modos de Ejecución y Paginado -->
+      <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-semibold uppercase tracking-wider text-slate-300 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            3. Ejecución
+          </h2>
+          <div class="flex items-center gap-1.5">
+            <label for="pageSizeSelect" class="text-xs text-slate-400">K / pág:</label>
+            <select id="pageSizeSelect" class="rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 px-2 py-1 font-mono">
+              <option value="10" selected>10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Mensaje de validación general -->
+        <div id="validationAlert" class="hidden rounded-xl p-3 text-xs border"></div>
+
+        <!-- Botones principales de acción -->
+        <div class="grid grid-cols-1 gap-2">
+          <button id="btnCountOnly" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm shadow-lg shadow-amber-500/15 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+            </svg>
+            Solo conteo de disposiciones
+          </button>
+
+          <button id="btnListArrangements" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm shadow-lg shadow-sky-600/15 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+            </svg>
+            Listar disposiciones
+          </button>
+
+          <button id="btnPlayMinesweeper" type="button"
+            class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm shadow-lg shadow-emerald-600/15 transition flex items-center justify-center gap-2 cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            Jugar Buscaminas (<span id="btnMinesCount">8</span> minas)
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <!-- =================================================================== -->
+    <!-- COLUMNA DERECHA: VISUALIZACIÓN DE MESA, RESULTADOS Y BUSCAMINAS     -->
+    <!-- =================================================================== -->
+    <div class="lg:col-span-8 space-y-5">
+
+      <!-- Navegación de Pestañas de Vista -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button id="tabCombinatorics" type="button"
+          class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800 text-amber-400 shadow cursor-pointer">
+          <span>🪑 Mesa Directiva &amp; Combinatoria</span>
+        </button>
+        <button id="tabMinesweeper" type="button"
+          class="flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer">
+          <span>💣 Buscaminas (<span id="tabMinesBadge">n=8</span>)</span>
+        </button>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VISTA A: MÓDULO COMBINATORIO Y GRÁFICO DE MESA                    -->
+      <!-- ================================================================= -->
+      <div id="viewCombinatorics" class="space-y-5">
+
+        <!-- Panel de Métricas y Fórmula Exacta -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Disposiciones Válidas Totales</div>
+              <div id="metricTotalCount" class="font-mono text-xl sm:text-2xl font-bold text-amber-400 mt-1 break-all">3.600</div>
+              <div id="metricTotalScientific" class="font-mono text-[11px] text-slate-500 mt-0.5">Exacto (BigInt)</div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Sillas Prohibidas al Pres. (|F|)</div>
+              <div id="metricForbiddenSeats" class="font-mono text-lg sm:text-xl font-bold text-rose-400 mt-1">3 sillas</div>
+              <div id="metricForbiddenIndices" class="font-mono text-[11px] text-slate-400 mt-0.5">Índices: {1, 4, 7}</div>
+            </div>
+
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <div class="text-xs text-slate-400">Tiempo de Cálculo</div>
+              <div id="metricExecTime" class="font-mono text-lg sm:text-xl font-bold text-emerald-400 mt-1">0.02 ms</div>
+              <div id="metricAlgorithmMode" class="text-[11px] text-slate-400 mt-0.5">Fórmula cerrada O(1)</div>
+            </div>
+          </div>
+
+          <!-- Explicación paso a paso de la fórmula aplicada -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-xl p-3.5">
+            <div class="text-xs font-semibold text-slate-300 mb-1 flex items-center justify-between">
+              <span>Deducción Combinatoria Aplicada:</span>
+              <span id="badgeTableType" class="px-2 py-0.5 rounded bg-slate-800 text-amber-300 font-mono text-[11px]">Mesa Redonda · n=8</span>
+            </div>
+            <p id="formulaExplanation" class="font-mono text-xs text-slate-300 leading-relaxed">
+              <!-- Generado dinámicamente -->
+            </p>
+          </div>
+        </section>
+
+        <!-- Gráfico Interactivo de la Mesa + Listado Paginado -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+
+          <!-- Gráfico SVG de la Mesa (7 columnas en XL) -->
+          <section class="xl:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-200">Representación Gráfica de la Mesa</h3>
+                <p id="currentArrangementSubtitle" class="text-xs text-slate-400">Disposición visualizada: #1 (válida)</p>
+              </div>
+              <div class="flex items-center gap-3 text-[11px]">
+                <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Presidente (0)</span>
+                <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-2.5 rounded-full border border-dashed border-rose-400 bg-rose-500/20 inline-block"></span> Zona prohibida</span>
+                <span class="flex items-center gap-1 text-sky-300"><span class="w-2.5 h-2.5 rounded-full bg-slate-700 border border-slate-500 inline-block"></span> Libre</span>
+              </div>
+            </div>
+
+            <!-- Contenedor SVG Responsivo -->
+            <div class="flex-1 min-h-[380px] sm:min-h-[430px] bg-slate-950/70 border border-slate-800/80 rounded-xl flex items-center justify-center p-2 overflow-hidden relative">
+              <svg id="tableSvg" viewBox="0 0 600 480" class="w-full h-full max-h-[460px] select-none"></svg>
+            </div>
+          </section>
+
+          <!-- Listado Paginado con Backtracking (5 columnas en XL) -->
+          <section class="xl:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-xl flex flex-col">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <div>
+                <h3 class="text-sm font-semibold text-slate-200">Listado Paginado (Backtracking)</h3>
+                <p class="text-xs text-slate-400">Clic en una fila para verla en la mesa</p>
+              </div>
+              <span id="listStatusPill" class="px-2.5 py-1 rounded-full bg-slate-800 text-[11px] font-mono text-slate-300">
+                Listo
+              </span>
+            </div>
+
+            <!-- Advertencia si n es grande y se pide listar -->
+            <div id="largeNWarning" class="hidden mb-3 rounded-xl bg-amber-500/10 border border-amber-500/30 p-3 text-xs text-amber-200 space-y-2">
+              <p id="largeNWarningText"></p>
+              <button id="btnConfirmLargeList" type="button"
+                class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+                Generar páginas bajo demanda igualmente
+              </button>
+            </div>
+
+            <!-- Lista de disposiciones de la página actual -->
+            <div id="arrangementsListContainer" class="flex-1 min-h-[300px] max-h-[370px] overflow-y-auto space-y-1.5 pr-1 bg-slate-950/60 border border-slate-800/80 rounded-xl p-2">
+              <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-500 text-xs">
+                <p>Presioná <strong class="text-sky-400">"Listar disposiciones"</strong> para generar las permutaciones válidas con poda por backtracking.</p>
+              </div>
+            </div>
+
+            <!-- Controles de Paginación -->
+            <div id="paginationControls" class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between gap-2 text-xs">
+              <button id="btnPrevPage" type="button" disabled
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium transition cursor-pointer">
+                ← Anterior
+              </button>
+              <span id="pageIndicator" class="font-mono text-slate-400">Página 0 de 0</span>
+              <button id="btnNextPage" type="button" disabled
+                class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-medium transition cursor-pointer">
+                Siguiente →
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- ================================================================= -->
+      <!-- VISTA B: MÓDULO BUSCAMINAS (40×40 / 20×20 CON n MINAS)             -->
+      <!-- ================================================================= -->
+      <div id="viewMinesweeper" class="hidden space-y-4">
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+
+          <!-- Barra superior de estado del Buscaminas -->
+          <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-slate-800">
+            <div class="flex items-center gap-3 flex-wrap">
+              <!-- Contador de minas restantes -->
+              <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                <span class="text-lg">💣</span>
+                <div>
+                  <div class="text-[10px] uppercase text-slate-400">Minas restantes</div>
+                  <div id="mineCounterDisplay" class="font-mono text-lg font-bold text-rose-400">008</div>
+                </div>
+              </div>
+
+              <!-- Temporizador -->
+              <div class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 flex items-center gap-2.5">
+                <span class="text-lg">⏱️</span>
+                <div>
+                  <div class="text-[10px] uppercase text-slate-400">Tiempo</div>
+                  <div id="mineTimerDisplay" class="font-mono text-lg font-bold text-amber-400">000s</div>
+                </div>
+              </div>
+
+              <!-- Selector de dimensión (40x40 por defecto según especificación técnica, 20x20 según intro) -->
+              <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-1.5">
+                <label for="mineGridSizeSelect" class="block text-[10px] uppercase text-slate-400">Tablero</label>
+                <select id="mineGridSizeSelect" class="bg-transparent text-xs font-mono font-semibold text-slate-200 focus:outline-none">
+                  <option value="40" selected>40 × 40 (Espec. Técnica)</option>
+                  <option value="20">20 × 20 (Introducción)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Controles táctiles / reinicio -->
+            <div class="flex items-center gap-2">
+              <button id="btnToggleFlagMode" type="button"
+                class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5 transition cursor-pointer"
+                title="Alternar modo bandera para pantallas táctiles">
+                <span>🚩 Modo Bandera:</span>
+                <span id="flagModeLabel" class="font-bold text-slate-400">OFF</span>
+              </button>
+
+              <button id="btnResetMinesweeper" type="button"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold shadow transition cursor-pointer">
+                🔄 Reiniciar partida
+              </button>
+            </div>
+          </div>
+
+          <!-- Banner de Victoria / Derrota -->
+          <div id="mineStatusBanner" class="hidden mb-4 rounded-xl p-3.5 text-sm font-medium flex items-center justify-between gap-3">
+            <span id="mineStatusText"></span>
+            <button id="btnBannerRestart" type="button" class="px-3 py-1 rounded-lg bg-slate-950/60 hover:bg-slate-950 text-xs font-semibold cursor-pointer">
+              Jugar de nuevo
+            </button>
+          </div>
+
+          <!-- Contenedor con scroll del tablero -->
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 overflow-auto max-h-[68vh] flex justify-start sm:justify-center">
+            <div id="minesweeperBoard" class="inline-grid gap-[1px] bg-slate-800 border border-slate-700 rounded p-[1px]">
+              <!-- Celdas generadas dinámicamente -->
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-400 mt-3 flex flex-wrap items-center justify-between gap-2">
+            <span><strong>Controles:</strong> Clic izquierdo abre celda (expansión automática <em>flood-fill</em> en ceros) · Clic derecho coloca/quita bandera 🚩.</span>
+            <span class="font-mono text-slate-500">Minas colocadas sin reemplazo = n miembros presentes</span>
+          </p>
+        </section>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 1: TABLA DE PRUEBAS BENCHMARK (n = 4, 5, 8, 10, 12, 16, 20)     -->
+  <!-- ===================================================================== -->
+  <div id="modalBenchmark" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Informe de Pruebas Automático — Conteos y Tiempos</h3>
+          <p class="text-xs text-slate-400">Valores requeridos en el Entregable 5: <code class="text-amber-300">n = 4, 5, 8, 10, 12, 16, 20</code> (con 0, 1 y 2 prohibidos presentes)</p>
+        </div>
+        <button id="btnCloseBenchmark" type="button" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 overflow-auto flex-1 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-xs text-slate-300">
+            Criterio aplicado: <span id="benchmarkCriteriaLabel" class="font-mono text-amber-300">Solo n par tiene silla opuesta (k=3 si n par, k=2 si n impar)</span>
+          </p>
+          <button id="btnRunBenchmark" type="button"
+            class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-xs transition cursor-pointer">
+            ⚡ Recalcular Benchmark
+          </button>
+        </div>
+
+        <div class="overflow-x-auto border border-slate-800 rounded-xl">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-950 text-slate-300 border-b border-slate-800">
+                <th class="py-2.5 px-3 font-mono">n</th>
+                <th class="py-2.5 px-3 font-mono">|F| (k)</th>
+                <th class="py-2.5 px-3">0 Prohibidos <code class="text-slate-500">(n-1)!</code></th>
+                <th class="py-2.5 px-3">1 Prohibido presente</th>
+                <th class="py-2.5 px-3">2 Prohibidos presentes</th>
+                <th class="py-2.5 px-3 font-mono">Tiempo O(1)</th>
+                <th class="py-2.5 px-3 font-mono">Tiempo Backtracking</th>
+              </tr>
+            </thead>
+            <tbody id="benchmarkTableBody" class="divide-y divide-slate-800/80 font-mono text-[11px]">
+              <!-- Filas generadas por JS -->
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-400">
+          * Nota: Para <code class="text-slate-200">n ≤ 10</code> se mide tanto la fórmula cerrada O(1) como la enumeración completa por backtracking. Para <code class="text-slate-200">n ≥ 12</code> el backtracking completo supera millones de nodos (ej. <code class="text-slate-200">19! ≈ 1.21 × 10¹⁷</code>), justificando el conteo analítico O(1) y listado paginado bajo demanda.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL 2: EXPORTACIÓN DE RESULTADOS COMO TEXTO VISIBLE (TXT)           -->
+  <!-- ===================================================================== -->
+  <div id="modalExport" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white">Exportar Resultados (Texto Visible)</h3>
+          <p class="text-xs text-slate-400">Resumen de configuración, conteo combinatorio y disposiciones generadas</p>
+        </div>
+        <button id="btnCloseExport" type="button" class="p-2 rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white cursor-pointer">✕</button>
+      </div>
+
+      <div class="p-5 flex-1 flex flex-col gap-3 overflow-hidden">
+        <textarea id="exportTextarea" readonly
+          class="w-full flex-1 min-h-[280px] rounded-xl bg-slate-950 border border-slate-800 p-3.5 font-mono text-xs text-slate-200 focus:outline-none resize-none"></textarea>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span id="copyFeedback" class="text-xs text-emerald-400 font-medium"></span>
+          <div class="flex items-center gap-2">
+            <button id="btnCopyExport" type="button"
+              class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition cursor-pointer">
+              📋 Copiar al portapapeles
+            </button>
+            <button id="btnDownloadTxt" type="button"
+              class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition cursor-pointer">
+              ⬇️ Descargar .TXT
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LÓGICA DE LA APLICACIÓN (JAVASCRIPT MODULARIZADO)                     -->
+  <!-- ===================================================================== -->
+  <script>
+    (() => {
+      'use strict';
++
+      // =====================================================================
+      // 1. DATOS OFICIALES DE LOS 20 CARGOS DE LA COMISIÓN DIRECTIVA
+      // =====================================================================
+      const OFFICIAL_ROLES = [
+        { id: 0, name: 'Presidente', short: 'PRES', required: true },
+        { id: 1, name: 'Vicepresidente 1', short: 'VP1', required: false },
+        { id: 2, name: 'Vicepresidente 2', short: 'VP2', required: false },
+        { id: 3, name: 'Secretario General', short: 'S.Gral', required: false },
+        { id: 4, name: 'Secretario de Actas', short: 'S.Actas', required: false },
+        { id: 5, name: 'Secretario de Relaciones Institucionales', short: 'S.Rel', required: false },
+        { id: 6, name: 'Prosecretario', short: 'ProSec', required: false },
+        { id: 7, name: 'Tesorero', short: 'Tes', required: false },
+        { id: 8, name: 'Protesorero', short: 'ProTes', required: false },
+        { id: 9, name: 'Vocal Titular 1', short: 'VT1', required: false },
+        { id: 10, name: 'Vocal Titular 2', short: 'VT2', required: false },
+        { id: 11, name: 'Vocal Titular 3', short: 'VT3', required: false },
+        { id: 12, name: 'Vocal Suplente 1', short: 'VS1', required: false },
+        { id: 13, name: 'Vocal Suplente 2', short: 'VS2', required: false },
+        { id: 14, name: 'Vocal Suplente 3', short: 'VS3', required: false },
+        { id: 15, name: 'Responsable de Tesorería Adjunta', short: 'R.TesAdj', required: false },
+        { id: 16, name: 'Responsable de Prensa y Comunicación', short: 'R.Prensa', required: false },
+        { id: 17, name: 'Responsable de Eventos y Proyectos', short: 'R.Event', required: false },
+        { id: 18, name: 'Responsable de Infraestructura y Mantenimiento', short: 'R.Infra', required: false },
+        { id: 19, name: 'Responsable de Tesorería de Socios', short: 'R.Socios', required: false }
+      ];
+
+      // =====================================================================
+      // 2. ESTADO GLOBAL DE LA APLICACIÓN
+      // =====================================================================
+      const state = {
+        presentIds: new Set([0, 1, 2, 3, 4, 5, 6, 7]), // Por defecto n=8
+        forbidden1: 1, // Vicepresidente 1 por defecto
+        forbidden2: 7, // Tesorero por defecto
+        tableShape: 'round', // 'round' | 'square'
+        oddOppositeRule: 'even_only', // 'even_only' | 'odd_two'
+        benchmarkMode: false, // false => 6 <= n <= 20; true => 4 <= n <= 20
+        pageSize: 10,
+        currentPage: 1,
+        totalValidCount: 0n,
+        lastCalcTimeMs: 0,
+        forbiddenSeatsSet: new Set(),
+        generatedPagesCache: [], // Caché de disposiciones generadas por página
+        selectedArrangementIndex: 0, // Índice global de disposición mostrada en la mesa
+        activeArrangement: [], // Array de role objects sentados de 0 a n-1
+        isListingActive: false
+      };
+
+      // =====================================================================
+      // 3. MÓDULO COMBINATORIO (FÓRMULA EXACTA BIGINT + BACKTRACKING PODADO)
+      // =====================================================================
+      const Combinatorics = {
+        /**
+         * Calcula factorial exacto con BigInt
+         */
+        factorial(num) {
+          if (num <= 1) return 1n;
+          let res = 1n;
+          for (let i = 2n; i <= BigInt(num); i++) {
+            res *= i;
+          }
+          return res;
+        },
+
+        /**
+         * Determina el conjunto F de sillas prohibidas para los miembros restringidos
+         * dado n (cantidad de sillas, con Presidente fijado en 0) y criterio impar.
+         */
+        getForbiddenSeatIndices(n, oddRule) {
+          const forbidden = new Set();
+          if (n <= 1) return forbidden;
+
+          // Sillas adyacentes al Presidente (posición 0)
+          forbidden.add(1);
+          forbidden.add(n - 1);
+
+          // Silla(s) enfrente al Presidente (posición 0)
+          if (n % 2 === 0) {
+            forbidden.add(n / 2);
+          } else if (oddRule === 'odd_two') {
+            forbidden.add(Math.floor(n / 2));
+            forbidden.add(Math.ceil(n / 2));
+          }
+          return forbidden;
+        },
+
+        /**
+         * Calcula el conteo exacto de disposiciones válidas en O(1) usando BigInt.
+         * Fija al Presidente en silla 0 (rotaciones equivalentes).
+         */
+        countValidArrangements(n, presentForbiddenCount, forbiddenSeatsSet) {
+          const k = forbiddenSeatsSet.size; // Cantidad de sillas prohibidas (2, 3 o 4)
+          const availableRemainingSeats = n - 1; // Sillas 1 .. n-1
+          const allowedSeatsForRestricted = availableRemainingSeats - k;
+
+          if (presentForbiddenCount === 0) {
+            return this.factorial(n - 1);
+          }
+
+          if (presentForbiddenCount === 1) {
+            if (allowedSeatsForRestricted < 1) return 0n;
+            return BigInt(allowedSeatsForRestricted) * this.factorial(n - 2);
+          }
+
+          if (presentForbiddenCount === 2) {
+            if (allowedSeatsForRestricted < 2) return 0n;
+            return BigInt(allowedSeatsForRestricted) * BigInt(allowedSeatsForRestricted - 1) * this.factorial(n - 3);
+          }
+
+          return 0n;
+        },
+
+        /**
+         * Generador (Yield) mediante Backtracking con poda temprana.
+         * Coloca al Presidente en posición 0 y asigna sillas 1..n-1 en orden lexicográfico.
+         * Si un miembro prohibido intenta sentarse en F, poda la rama inmediatamente.
+         */
+        *backtrackGenerator(presentRoles, forbiddenRoleIdsSet, forbiddenSeatsSet) {
+          const n = presentRoles.length;
+          const president = presentRoles[0];
+          const others = presentRoles.slice(1); // n - 1 miembros restantes
+          const used = new Array(others.length).fill(false);
+          const currentSeating = new Array(n);
+          currentSeating[0] = president;
+
+          function* dfs(seatIdx) {
+            if (seatIdx === n) {
+              yield currentSeating.slice();
+              return;
+            }
+
+            const isForbiddenSeat = forbiddenSeatsSet.has(seatIdx);
+
+            for (let i = 0; i < others.length; i++) {
+              if (used[i]) continue;
+
+              const candidate = others[i];
+              // PODA DE BACKTRACKING:
+              // Si la silla actual está en F y el candidato es un miembro prohibido, descartar rama.
+              if (isForbiddenSeat && forbiddenRoleIdsSet.has(candidate.id)) {
+                continue;
+              }
+
+              used[i] = true;
+              currentSeating[seatIdx] = candidate;
+              yield* dfs(seatIdx + 1);
+              used[i] = false;
+            }
+          }
+
+          yield* dfs(1);
+        },
+
+        /**
+         * Obtiene una ventana [offset, offset + limit) usando el generador de backtracking.
+         */
+        fetchSlice(presentRoles, forbiddenRoleIdsSet, forbiddenSeatsSet, offset, limit) {
+          const gen = this.backtrackGenerator(presentRoles, forbiddenRoleIdsSet, forbiddenSeatsSet);
+          const results = [];
+          let index = 0;
+
+          for (const arrangement of gen) {
+            if (index >= offset) {
+              results.push(arrangement);
+              if (results.length >= limit) break;
+            }
+            index++;
+          }
+          return results;
+        }
+      };
+
+      // =====================================================================
+      // 4. REFERENCIAS AL DOM
+      // =====================================================================
+      const dom = {
+        membersChecklist: document.getElementById('membersChecklist'),
+        presentCountBadge: document.getElementById('presentCountBadge'),
+        rangeLabel: document.getElementById('rangeLabel'),
+        toggleBenchmarkMode: document.getElementById('toggleBenchmarkMode'),
+        forbidden1: document.getElementById('forbidden1'),
+        forbidden2: document.getElementById('forbidden2'),
+        forbiddenStatusBox: document.getElementById('forbiddenStatusBox'),
+        oddOppositeRule: document.getElementById('oddOppositeRule'),
+        pageSizeSelect: document.getElementById('pageSizeSelect'),
+        validationAlert: document.getElementById('validationAlert'),
+        btnCountOnly: document.getElementById('btnCountOnly'),
+        btnListArrangements: document.getElementById('btnListArrangements'),
+        btnPlayMinesweeper: document.getElementById('btnPlayMinesweeper'),
+        btnMinesCount: document.getElementById('btnMinesCount'),
+        tabMinesBadge: document.getElementById('tabMinesBadge'),
+
+        // Tabs & Views
+        tabCombinatorics: document.getElementById('tabCombinatorics'),
+        tabMinesweeper: document.getElementById('tabMinesweeper'),
+        viewCombinatorics: document.getElementById('viewCombinatorics'),
+        viewMinesweeper: document.getElementById('viewMinesweeper'),
+
+        // Metrics & Table
+        metricTotalCount: document.getElementById('metricTotalCount'),
+        metricTotalScientific: document.getElementById('metricTotalScientific'),
+        metricForbiddenSeats: document.getElementById('metricForbiddenSeats'),
+        metricForbiddenIndices: document.getElementById('metricForbiddenIndices'),
+        metricExecTime: document.getElementById('metricExecTime'),
+        metricAlgorithmMode: document.getElementById('metricAlgorithmMode'),
+        badgeTableType: document.getElementById('badgeTableType'),
+        formulaExplanation: document.getElementById('formulaExplanation'),
+        currentArrangementSubtitle: document.getElementById('currentArrangementSubtitle'),
+        tableSvg: document.getElementById('tableSvg'),
+
+        // List & Pagination
+        listStatusPill: document.getElementById('listStatusPill'),
+        largeNWarning: document.getElementById('largeNWarning'),
+        largeNWarningText: document.getElementById('largeNWarningText'),
+        btnConfirmLargeList: document.getElementById('btnConfirmLargeList'),
+        arrangementsListContainer: document.getElementById('arrangementsListContainer'),
+        btnPrevPage: document.getElementById('btnPrevPage'),
+        btnNextPage: document.getElementById('btnNextPage'),
+        pageIndicator: document.getElementById('pageIndicator'),
+
+        // Benchmark Modal
+        modalBenchmark: document.getElementById('modalBenchmark'),
+        btnOpenBenchmark: document.getElementById('btnOpenBenchmark'),
+        btnCloseBenchmark: document.getElementById('btnCloseBenchmark'),
+        btnRunBenchmark: document.getElementById('btnRunBenchmark'),
+        benchmarkTableBody: document.getElementById('benchmarkTableBody'),
+        benchmarkCriteriaLabel: document.getElementById('benchmarkCriteriaLabel'),
+
+        // Export Modal
+        modalExport: document.getElementById('modalExport'),
+        btnOpenExport: document.getElementById('btnOpenExport'),
+        btnCloseExport: document.getElementById('btnCloseExport'),
+        exportTextarea: document.getElementById('exportTextarea'),
+        btnCopyExport: document.getElementById('btnCopyExport'),
+        btnDownloadTxt: document.getElementById('btnDownloadTxt'),
+        copyFeedback: document.getElementById('copyFeedback')
+      };
+
+      // =====================================================================
+      // 5. FUNCIONES AUXILIARES DE FORMATO Y VALIDACIÓN
+      // =====================================================================
+      function formatBigIntEs(bigVal) {
+        return bigVal.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function formatScientific(bigVal) {
+        const str = bigVal.toString();
+        if (str.length <= 12) return 'Valor exacto entero';
+        const exp = str.length - 1;
+        const mantissa = `${str[0]}.${str.slice(1, 5)}`;
+        return `≈ ${mantissa} × 10^${exp} (${str.length} dígitos)`;
+      }
+
+      function getPresentRoles() {
+        return OFFICIAL_ROLES.filter(r => state.presentIds.has(r.id));
+      }
+
+      function validateConfiguration() {
+        const n = state.presentIds.size;
+        const minAllowed = state.benchmarkMode ? 4 : 6;
+        const maxAllowed = 20;
+
+        if (!state.presentIds.has(0)) {
+          return { valid: false, message: 'Error: El Presidente debe estar presente obligatoriamente.' };
+        }
+        if (n < minAllowed || n > maxAllowed) {
+          return {
+            valid: false,
+            message: `Cantidad inválida (n = ${n}). Se requiere ${minAllowed} ≤ n ≤ ${maxAllowed} miembros presentes.`
+          };
+        }
+        return { valid: true, message: '' };
+      }
+
+      function showValidationBanner(valid, message) {
+        if (valid) {
+          dom.validationAlert.classList.add('hidden');
+        } else {
+          dom.validationAlert.classList.remove('hidden');
+          dom.validationAlert.className = 'rounded-xl p-3 text-xs border bg-rose-500/10 border-rose-500/40 text-rose-200 font-medium';
+          dom.validationAlert.textContent = message;
+        }
+      }
+
+      // =====================================================================
+      // 6. INICIALIZACIÓN DE CONTROLES DE ENTRADA
+      // =====================================================================
+      function renderMembersChecklist() {
+        dom.membersChecklist.innerHTML = '';
+        OFFICIAL_ROLES.forEach(role => {
+          const isChecked = state.presentIds.has(role.id);
+          const row = document.createElement('label');
+          row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition cursor-pointer ${
+            role.required
+              ? 'bg-amber-500/10 border border-amber-500/30 text-amber-200'
+              : isChecked
+              ? 'bg-slate-800/80 text-slate-100 hover:bg-slate-800'
+              : 'text-slate-400 hover:bg-slate-900'
+          }`;
+
+          const left = document.createElement('div');
+          left.className = 'flex items-center gap-2 truncate';
+
+          const cb = document.createElement('input');
+          cb.type = 'checkbox';
+          cb.checked = isChecked;
+          cb.disabled = role.required;
+          cb.className = 'w-3.5 h-3.5 rounded bg-slate-800 border-slate-600 text-amber-500 focus:ring-0';
+          cb.addEventListener('change', () => {
+            if (cb.checked) state.presentIds.add(role.id);
+            else state.presentIds.delete(role.id);
+            onConfigChanged();
+          });
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'truncate';
+          nameSpan.textContent = `${role.id + 1}. ${role.name}`;
+
+          left.appendChild(cb);
+          left.appendChild(nameSpan);
+
+          const badge = document.createElement('span');
+          badge.className = 'font-mono text-[10px] px-1.5 py-0.5 rounded bg-slate-950/70 text-slate-400 shrink-0';
+          badge.textContent = role.required ? 'OBLIGATORIO' : role.short;
+
+          row.appendChild(left);
+          row.appendChild(badge);
+          dom.membersChecklist.appendChild(row);
+        });
+      }
+
+      function populateForbiddenSelects() {
+        const buildOptions = (selectEl, selectedVal) => {
+          selectEl.innerHTML = '';
+          const noneOpt = document.createElement('option');
+          noneOpt.value = '-1';
+          noneOpt.textContent = '— Ninguno —';
+          selectEl.appendChild(noneOpt);
+
+          OFFICIAL_ROLES.slice(1).forEach(role => {
+            const opt = document.createElement('option');
+            opt.value = String(role.id);
+            const isPresent = state.presentIds.has(role.id);
+            opt.textContent = `${role.name} ${isPresent ? '(Presente)' : '(Ausente)'}`;
+            selectEl.appendChild(opt);
+          });
+
+          selectEl.value = String(selectedVal);
+        };
+
+        buildOptions(dom.forbidden1, state.forbidden1);
+        buildOptions(dom.forbidden2, state.forbidden2);
+      }
+
+      function updateForbiddenStatusUI() {
+        const selectedIds = [];
+        if (state.forbidden1 !== -1) selectedIds.push(state.forbidden1);
+        if (state.forbidden2 !== -1 && state.forbidden2 !== state.forbidden1) {
+          selectedIds.push(state.forbidden2);
+        }
+
+        if (selectedIds.length === 0) {
+          dom.forbiddenStatusBox.innerHTML = `<span class="text-slate-400">Sin miembros restringidos seleccionados. Cualquier disposición de los <code class="text-slate-200">n-1</code> miembros es válida.</span>`;
+          return;
+        }
+
+        const lines = selectedIds.map(id => {
+          const role = OFFICIAL_ROLES[id];
+          const present = state.presentIds.has(id);
+          return present
+            ? `<span class="text-rose-300 font-medium">● ${role.name}: PRESENTE (aplica restricción)</span>`
+            : `<span class="text-slate-400">○ ${role.name}: AUSENTE (no afecta el conteo)</span>`;
+        });
+
+        if (state.forbidden1 !== -1 && state.forbidden1 === state.forbidden2) {
+          lines.push(`<span class="text-amber-300 text-[11px]">Aviso: Mismo cargo seleccionado en ambos campos (se cuenta una vez).</span>`);
+        }
+
+        dom.forbiddenStatusBox.innerHTML = lines.join('<br/>');
+      }
+
+      // =====================================================================
+      // 7. EJECUCIÓN DE CÁLCULO COMBINATORIO Y ACTUALIZACIÓN DE UI
+      // =====================================================================
+      function getEffectiveForbiddenPresentIds() {
+        const set = new Set();
+        if (state.forbidden1 !== -1 && state.presentIds.has(state.forbidden1)) {
+          set.add(state.forbidden1);
+        }
+        if (state.forbidden2 !== -1 && state.presentIds.has(state.forbidden2)) {
+          set.add(state.forbidden2);
+        }
+        return set;
+      }
+
+      function runCountCalculation(shouldList = false, forceLargeList = false) {
+        const validation = validateConfiguration();
+        showValidationBanner(validation.valid, validation.message);
+        if (!validation.valid) return;
+
+        const presentRoles = getPresentRoles();
+        const n = presentRoles.length;
+        const effectiveForbiddenSet = getEffectiveForbiddenPresentIds();
+        const p = effectiveForbiddenSet.size;
+        const forbiddenSeats = Combinatorics.getForbiddenSeatIndices(n, state.oddOppositeRule);
+        const k = forbiddenSeats.size;
+
+        // Medición precisa en milisegundos
+        const t0 = performance.now();
+        const totalCount = Combinatorics.countValidArrangements(n, p, forbiddenSeats);
+        const t1 = performance.now();
+
+        state.totalValidCount = totalCount;
+        state.lastCalcTimeMs = t1 - t0;
+        state.forbiddenSeatsSet = forbiddenSeats;
+
+        // Actualizar métricas
+        dom.metricTotalCount.textContent = formatBigIntEs(totalCount);
+        dom.metricTotalScientific.textContent = formatScientific(totalCount);
+        dom.metricForbiddenSeats.textContent = `${k} silla${k === 1 ? '' : 's'}`;
+        dom.metricForbiddenIndices.textContent = `Índices prohibidos F = {${Array.from(forbiddenSeats).sort((a, b) => a - b).join(', ')}}`;
+        dom.metricExecTime.textContent = `${state.lastCalcTimeMs.toFixed(3)} ms`;
+        dom.metricAlgorithmMode.textContent = shouldList ? 'Fórmula O(1) + Backtracking' : 'Fórmula cerrada O(1)';
+        dom.badgeTableType.textContent = `${state.tableShape === 'round' ? 'Mesa Redonda' : 'Mesa Cuadrada'} · n=${n}`;
+
+        // Explicación matemática detallada
+        const rem = n - 1;
+        const allowed = rem - k;
+        let formulaText = `Fijando Presidente en silla 0 (rotaciones equivalentes), quedan n - 1 = ${rem} sillas para ${rem} miembros. `;
+        formulaText += `Sillas prohibidas F = {${Array.from(forbiddenSeats).sort((a, b) => a - b).join(', ')}} (|F| = ${k}). `;
+        if (p === 0) {
+          formulaText += `Como hay p = 0 prohibidos presentes: (${n} - 1)! = ${rem}! = ${formatBigIntEs(totalCount)}.`;
+        } else if (p === 1) {
+          formulaText += `Con p = 1 prohibido presente (${allowed} sillas permitidas) y ${n - 2} restantes libres: ${allowed} × (${n} - 2)! = ${allowed} × ${n - 2}! = ${formatBigIntEs(totalCount)}.`;
+        } else {
+          formulaText += `Con p = 2 prohibidos presentes (${allowed} y ${Math.max(0, allowed - 1)} sillas permitidas) y ${n - 3} restantes libres: ${allowed} × ${Math.max(0, allowed - 1)} × (${n} - 3)! = ${formatBigIntEs(totalCount)}.`;
+        }
+        dom.formulaExplanation.textContent = formulaText;
+
+        // Obtener al menos 1 disposición válida para mostrar en la mesa gráfica
+        const firstOne = Combinatorics.fetchSlice(presentRoles, effectiveForbiddenSet, forbiddenSeats, 0, 1);
+        if (firstOne.length > 0) {
+          state.activeArrangement = firstOne[0];
+          state.selectedArrangementIndex = 0;
+          dom.currentArrangementSubtitle.textContent = 'Disposición visualizada: #1 (primera válida)';
+        } else {
+          state.activeArrangement = presentRoles;
+          dom.currentArrangementSubtitle.textContent = 'Sin disposiciones válidas (0 soluciones para esta restricción)';
+        }
+        renderTableSVG();
+
+        // Manejo del modo "Listar disposiciones"
+        if (!shouldList) {
+          state.isListingActive = false;
+          dom.largeNWarning.classList.add('hidden');
+          dom.listStatusPill.textContent = 'Solo conteo';
+          dom.arrangementsListContainer.innerHTML = `
+            <div class="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400 text-xs space-y-2">
+              <p class="text-slate-200 font-medium">Conteo exacto calculado: <span class="font-mono text-amber-400">${formatBigIntEs(totalCount)}</span> disposiciones.</p>
+              <p>Si deseás inspeccionar las combinaciones una por una, presioná <strong class="text-sky-400">"Listar disposiciones"</strong>.</p>
+            </div>`;
+          dom.btnPrevPage.disabled = true;
+          dom.btnNextPage.disabled = true;
+          dom.pageIndicator.textContent = 'Página 0 de 0';
+          return;
+        }
+
+        // Si n >= 11 y no se confirmó aún, mostrar aviso preventivo
+        if (n >= 11 && !forceLargeList) {
+          dom.largeNWarning.classList.remove('hidden');
+          dom.largeNWarningText.innerHTML = `<strong>Advertencia de rendimiento (n = ${n}):</strong> Existen <span class="font-mono">${formatBigIntEs(totalCount)}</span> disposiciones válidas. Generar todas en memoria colgaría el navegador; podés generar las primeras páginas bajo demanda de a <strong>${state.pageSize}</strong> elementos.`;
+          dom.listStatusPill.textContent = 'Esperando confirmación';
+          return;
+        }
+
+        dom.largeNWarning.classList.add('hidden');
+        state.isListingActive = true;
+        state.currentPage = 1;
+        loadAndRenderPage(1);
+      }
+
+      function loadAndRenderPage(pageNumber) {
+        const presentRoles = getPresentRoles();
+        const effectiveForbiddenSet = getEffectiveForbiddenPresentIds();
+        const kSize = state.pageSize;
+        const offset = (pageNumber - 1) * kSize;
+
+        const t0 = performance.now();
+        const slice = Combinatorics.fetchSlice(
+          presentRoles,
+          effectiveForbiddenSet,
+          state.forbiddenSeatsSet,
+          offset,
+          kSize
+        );
+        const t1 = performance.now();
+
+        state.currentPage = pageNumber;
+        state.generatedPagesCache = slice;
+        dom.listStatusPill.textContent = `Pág. ${pageNumber} (${(t1 - t0).toFixed(2)} ms)`;
+
+        // Calcular total de páginas (limitado visualmente a Number.MAX_SAFE_INTEGER)
+        const totalBig = state.totalValidCount;
+        const pageSizeBig = BigInt(kSize);
+        const totalPagesBig = totalBig === 0n ? 0n : (totalBig + pageSizeBig - 1n) / pageSizeBig;
+
+        dom.pageIndicator.textContent = `Página ${totalPagesBig === 0n ? 0 : pageNumber} de ${formatBigIntEs(totalPagesBig)}`;
+        dom.btnPrevPage.disabled = pageNumber <= 1;
+        dom.btnNextPage.disabled = BigInt(pageNumber) >= totalPagesBig || slice.length < kSize;
+
+        if (slice.length === 0) {
+          dom.arrangementsListContainer.innerHTML = `
+            <div class="p-6 text-center text-xs text-rose-300">
+              No existen disposiciones válidas con las restricciones seleccionadas.
+            </div>`;
+          return;
+        }
+
+        // Seleccionar primera disposición de la página en la mesa
+        state.activeArrangement = slice[0];
+        state.selectedArrangementIndex = offset;
+        dom.currentArrangementSubtitle.textContent = `Disposición visualizada: #${offset + 1} (válida)`;
+        renderTableSVG();
+
+        dom.arrangementsListContainer.innerHTML = '';
+        slice.forEach((arr, idx) => {
+          const globalIdx = offset + idx;
+          const item = document.createElement('button');
+          item.type = 'button';
+          const isSelected = globalIdx === state.selectedArrangementIndex;
+          item.className = `w-full text-left px-3 py-2 rounded-lg border text-xs transition flex items-start gap-2.5 cursor-pointer ${
+            isSelected
+              ? 'bg-amber-500/15 border-amber-500/50 text-white'
+              : 'bg-slate-900/90 border-slate-800/90 text-slate-300 hover:bg-slate-800'
+          }`;
+
+          const numBadge = document.createElement('span');
+          numBadge.className = 'font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-950 text-amber-400 shrink-0 mt-0.5';
+          numBadge.textContent = `#${globalIdx + 1}`;
+
+          const seqText = document.createElement('div');
+          seqText.className = 'font-mono text-[11px] leading-relaxed break-words';
+          seqText.innerHTML = arr
+            .map((role, sIdx) => {
+              if (sIdx === 0) return `<span class="text-amber-300 font-semibold">[0:${role.short}]</span>`;
+              if (effectiveForbiddenSet.has(role.id)) return `<span class="text-rose-300">${sIdx}:${role.short}</span>`;
+              return `<span class="text-slate-300">${sIdx}:${role.short}</span>`;
+            })
+            .join(' · ');
+
+          item.appendChild(numBadge);
+          item.appendChild(seqText);
+
+          item.addEventListener('click', () => {
+            state.activeArrangement = arr;
+            state.selectedArrangementIndex = globalIdx;
+            dom.currentArrangementSubtitle.textContent = `Disposición visualizada: #${globalIdx + 1} (válida)`;
+            renderTableSVG();
+            // Actualizar resaltado en lista
+            Array.from(dom.arrangementsListContainer.children).forEach((child, cIdx) => {
+              if (cIdx === idx) {
+                child.className = 'w-full text-left px-3 py-2 rounded-lg border text-xs transition flex items-start gap-2.5 cursor-pointer bg-amber-500/15 border-amber-500/50 text-white';
+              } else {
+                child.className = 'w-full text-left px-3 py-2 rounded-lg border text-xs transition flex items-start gap-2.5 cursor-pointer bg-slate-900/90 border-slate-800/90 text-slate-300 hover:bg-slate-800';
+              }
+            });
+          });
+
+          dom.arrangementsListContainer.appendChild(item);
+        });
+      }
+
+      // =====================================================================
+      // 8. RENDERIZADO GRÁFICO DE MESA REDONDA Y MESA CUADRADA (SVG)
+      // =====================================================================
+      function computeSeatCoordinates(n, shape) {
+        const cx = 300;
+        const cy = 240;
+        const coords = [];
+
+        if (shape === 'round') {
+          const rx = 205;
+          const ry = 175;
+          for (let i = 0; i < n; i++) {
+            // Silla 0 arriba (-PI/2) y avanza en sentido horario
+            const angle = -Math.PI / 2 + (2 * Math.PI * i) / n;
+            coords.push({
+              x: cx + rx * Math.cos(angle),
+              y: cy + ry * Math.sin(angle)
+            });
+          }
+          return coords;
+        }
+
+        // Mesa Cuadrada: distribuir n sillas alrededor del perímetro de un rectángulo/cuadrado
+        // Silla 0 arriba en el centro (Presidente)
+        const halfW = 195;
+        const halfH = 165;
+        // Recorremos el perímetro desde arriba-centro en sentido horario:
+        // Tramo 1: arriba-centro -> arriba-derecha (longitud halfW)
+        // Tramo 2: arriba-derecha -> abajo-derecha (longitud 2*halfH)
+        // Tramo 3: abajo-derecha -> abajo-izquierda (longitud 2*halfW)
+        // Tramo 4: abajo-izquierda -> arriba-izquierda (longitud 2*halfH)
+        // Tramo 5: arriba-izquierda -> arriba-centro (longitud halfW)
+        const perimeter = 4 * halfW + 4 * halfH;
+
+        for (let i = 0; i < n; i++) {
+          let d = (perimeter * i) / n;
+          let x = cx;
+          let y = cy - halfH;
+
+          if (d <= halfW) {
+            x = cx + d;
+            y = cy - halfH;
+          } else if (d <= halfW + 2 * halfH) {
+            d -= halfW;
+            x = cx + halfW;
+            y = cy - halfH + d;
+          } else if (d <= 3 * halfW + 2 * halfH) {
+            d -= (halfW + 2 * halfH);
+            x = cx + halfW - d;
+            y = cy + halfH;
+          } else if (d <= 3 * halfW + 4 * halfH) {
+            d -= (3 * halfW + 2 * halfH);
+            x = cx - halfW;
+            y = cy + halfH - d;
+          } else {
+            d -= (3 * halfW + 4 * halfH);
+            x = cx - halfW + d;
+            y = cy - halfH;
+          }
+
+          coords.push({ x, y });
+        }
+        return coords;
+      }
+
+      function renderTableSVG() {
+        const arrangement = state.activeArrangement;
+        const n = arrangement.length;
+        const svg = dom.tableSvg;
+        svg.innerHTML = '';
+
+        if (n === 0) return;
+
+        const cx = 300;
+        const cy = 240;
+        const coords = computeSeatCoordinates(n, state.tableShape);
+        const forbiddenSeats = state.forbiddenSeatsSet;
+        const effectiveForbiddenRoles = getEffectiveForbiddenPresentIds();
+
+        // Definiciones de gradientes y filtros
+        const defs = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+        defs.innerHTML = `
+          <radialGradient id="tableGrad" cx="50%" cy="50%" r="55%">
+            <stop offset="0%" stop-color="#1e293b" />
+            <stop offset="100%" stop-color="#0f172a" />
+          </radialGradient>
+        `;
+        svg.appendChild(defs);
+
+        // Dibujar tablero de la mesa (Redonda o Cuadrada)
+        if (state.tableShape === 'round') {
+          const tableCircle = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          tableCircle.setAttribute('cx', cx);
+          tableCircle.setAttribute('cy', cy);
+          tableCircle.setAttribute('rx', 135);
+          tableCircle.setAttribute('ry', 112);
+          tableCircle.setAttribute('fill', 'url(#tableGrad)');
+          tableCircle.setAttribute('stroke', '#334155');
+          tableCircle.setAttribute('stroke-width', '3');
+          svg.appendChild(tableCircle);
+        } else {
+          const tableRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          tableRect.setAttribute('x', cx - 130);
+          tableRect.setAttribute('y', cy - 105);
+          tableRect.setAttribute('width', 260);
+          tableRect.setAttribute('height', 210);
+          tableRect.setAttribute('rx', 22);
+          tableRect.setAttribute('fill', 'url(#tableGrad)');
+          tableRect.setAttribute('stroke', '#334155');
+          tableRect.setAttribute('stroke-width', '3');
+          svg.appendChild(tableRect);
+        }
+
+        // Líneas punteadas desde Presidente (0) hacia sillas prohibidas F
+        forbiddenSeats.forEach(fIdx => {
+          if (fIdx < coords.length) {
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', coords[0].x);
+            line.setAttribute('y1', coords[0].y);
+            line.setAttribute('x2', coords[fIdx].x);
+            line.setAttribute('y2', coords[fIdx].y);
+            line.setAttribute('stroke', 'rgba(244, 63, 94, 0.35)');
+            line.setAttribute('stroke-width', '1.5');
+            line.setAttribute('stroke-dasharray', '5,5');
+            svg.appendChild(line);
+          }
+        });
+
+        // Texto central de la mesa
+        const centerTitle = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        centerTitle.setAttribute('x', cx);
+        centerTitle.setAttribute('y', cy - 6);
+        centerTitle.setAttribute('text-anchor', 'middle');
+        centerTitle.setAttribute('fill', '#94a3b8');
+        centerTitle.setAttribute('font-size', '12');
+        centerTitle.setAttribute('font-weight', '600');
+        centerTitle.textContent = state.tableShape === 'round' ? 'MESA REDONDA' : 'MESA CUADRADA';
+        svg.appendChild(centerTitle);
+
+        const centerSub = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        centerSub.setAttribute('x', cx);
+        centerSub.setAttribute('y', cy + 12);
+        centerSub.setAttribute('text-anchor', 'middle');
+        centerSub.setAttribute('fill', '#64748b');
+        centerSub.setAttribute('font-size', '11');
+        centerSub.setAttribute('font-family', 'JetBrains Mono, monospace');
+        centerSub.textContent = `n = ${n} sillas · Pres. fijo en 0`;
+        svg.appendChild(centerSub);
+
+        // Dibujar cada silla
+        const nodeRadius = n > 14 ? 21 : 25;
+
+        coords.forEach((pt, idx) => {
+          const role = arrangement[idx];
+          const isPresident = idx === 0;
+          const isForbiddenZone = forbiddenSeats.has(idx);
+          const isRestrictedPerson = effectiveForbiddenRoles.has(role.id);
+
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          if (isPresident) g.setAttribute('class', 'president-glow');
+
+          // Círculo de la silla
+          const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          circle.setAttribute('cx', pt.x);
+          circle.setAttribute('cy', pt.y);
+          circle.setAttribute('r', nodeRadius);
+
+          if (isPresident) {
+            circle.setAttribute('fill', '#f59e0b');
+            circle.setAttribute('stroke', '#fef3c7');
+            circle.setAttribute('stroke-width', '2.5');
+          } else if (isForbiddenZone) {
+            circle.setAttribute('fill', '#1e1b2e');
+            circle.setAttribute('stroke', '#fb7185');
+            circle.setAttribute('stroke-width', '2');
+            circle.setAttribute('stroke-dasharray', '4,2');
+          } else if (isRestrictedPerson) {
+            circle.setAttribute('fill', '#172554');
+            circle.setAttribute('stroke', '#38bdf8');
+            circle.setAttribute('stroke-width', '2');
+          } else {
+            circle.setAttribute('fill', '#1e293b');
+            circle.setAttribute('stroke', '#475569');
+            circle.setAttribute('stroke-width', '1.8');
+          }
+
+          // Tooltip nativo SVG con cargo completo
+          const titleEl = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+          titleEl.textContent = `Silla ${idx}: ${role.name}${isForbiddenZone ? ' [Zona prohibida al Presidente]' : ''}`;
+          g.appendChild(titleEl);
+          g.appendChild(circle);
+
+          // Índice de silla (0..n-1)
+          const idxText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          idxText.setAttribute('x', pt.x);
+          idxText.setAttribute('y', pt.y - 4);
+          idxText.setAttribute('text-anchor', 'middle');
+          idxText.setAttribute('font-family', 'JetBrains Mono, monospace');
+          idxText.setAttribute('font-size', n > 14 ? '9' : '10');
+          idxText.setAttribute('font-weight', '700');
+          idxText.setAttribute('fill', isPresident ? '#0f172a' : isForbiddenZone ? '#fda4af' : '#94a3b8');
+          idxText.textContent = `#${idx}`;
+          g.appendChild(idxText);
+
+          // Abreviatura del cargo
+          const shortText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          shortText.setAttribute('x', pt.x);
+          shortText.setAttribute('y', pt.y + 9);
+          shortText.setAttribute('text-anchor', 'middle');
+          shortText.setAttribute('font-size', n > 14 ? '9' : '10');
+          shortText.setAttribute('font-weight', '700');
+          shortText.setAttribute('fill', isPresident ? '#0f172a' : '#f8fafc');
+          shortText.textContent = role.short;
+          g.appendChild(shortText);
+
+          svg.appendChild(g);
+        });
+      }
+
+      // =====================================================================
+      // 9. MÓDULO BUSCAMINAS (40×40 Y 20×20, MINAS = n, FLOOD-FILL ITERATIVO)
+      // =====================================================================
+      const Minesweeper = {
+        gridSize: 40,
+        mineCount: 8,
+        board: [], // Matriz 2D de objetos celda
+        firstClickDone: false,
+        gameOver: false,
+        flagsPlaced: 0,
+        revealedCount: 0,
+        timerSeconds: 0,
+        timerInterval: null,
+        flagModeTouch: false,
+
+        init() {
+          this.stopTimer();
+          this.gridSize = parseInt(document.getElementById('mineGridSizeSelect').value, 10) || 40;
+          this.mineCount = state.presentIds.size;
+          this.firstClickDone = false;
+          this.gameOver = false;
+          this.flagsPlaced = 0;
+          this.revealedCount = 0;
+          this.timerSeconds = 0;
+
+          document.getElementById('mineTimerDisplay').textContent = '000s';
+          document.getElementById('mineStatusBanner').classList.add('hidden');
+          this.updateMineCounter();
+
+          // Inicializar matriz vacía
+          this.board = Array.from({ length: this.gridSize }, (_, r) =>
+            Array.from({ length: this.gridSize }, (__, c) => ({
+              r,
+              c,
+              isMine: false,
+              isRevealed: false,
+              isFlagged: false,
+              adjacent: 0,
+              el: null
+            }))
+          );
+
+          this.renderGrid();
+        },
+
+        startTimer() {
+          if (this.timerInterval) return;
+          this.timerInterval = setInterval(() => {
+            this.timerSeconds++;
+            document.getElementById('mineTimerDisplay').textContent =
+              `${String(this.timerSeconds).padStart(3, '0')}s`;
+          }, 1000);
+        },
+
+        stopTimer() {
+          if (this.timerInterval) {
+            clearInterval(this.timerInterval);
+            this.timerInterval = null;
+          }
+        },
+
+        updateMineCounter() {
+          const remaining = this.mineCount - this.flagsPlaced;
+          const sign = remaining < 0 ? '-' : '';
+          document.getElementById('mineCounterDisplay').textContent =
+            `${sign}${String(Math.abs(remaining)).padStart(3, '0')}`;
+        },
+
+        /**
+         * Coloca `mineCount` minas aleatoriamente SIN REEMPLAZO usando Fisher-Yates parcial,
+         * garantizando que la celda del primer clic (safeR, safeC) quede libre.
+         */
+        placeMines(safeR, safeC) {
+          const totalCells = this.gridSize * this.gridSize;
+          const candidates = [];
+          for (let idx = 0; idx < totalCells; idx++) {
+            const r = Math.floor(idx / this.gridSize);
+            const c = idx % this.gridSize;
+            if (r === safeR && c === safeC) continue;
+            candidates.push(idx);
+          }
+
+          const toPlace = Math.min(this.mineCount, candidates.length);
+          for (let i = 0; i < toPlace; i++) {
+            const randIdx = i + Math.floor(Math.random() * (candidates.length - i));
+            const chosen = candidates[randIdx];
+            candidates[randIdx] = candidates[i];
+
+            const r = Math.floor(chosen / this.gridSize);
+            const c = chosen % this.gridSize;
+            this.board[r][c].isMine = true;
+          }
+
+          // Calcular adyacentes (8 vecinos)
+          for (let r = 0; r < this.gridSize; r++) {
+            for (let c = 0; c < this.gridSize; c++) {
+              if (this.board[r][c].isMine) continue;
+              let count = 0;
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr === 0 && dc === 0) continue;
+                  const nr = r + dr;
+                  const nc = c + dc;
+                  if (nr >= 0 && nr < this.gridSize && nc >= 0 && nc < this.gridSize) {
+                    if (this.board[nr][nc].isMine) count++;
+                  }
+                }
+              }
+              this.board[r][c].adjacent = count;
+            }
+          }
+        },
+
+        renderGrid() {
+          const boardEl = document.getElementById('minesweeperBoard');
+          boardEl.innerHTML = '';
+          const cellPx = this.gridSize === 40 ? 'w-5 h-5 text-[11px]' : 'w-7 h-7 text-xs';
+          boardEl.style.gridTemplateColumns = `repeat(${this.gridSize}, minmax(0, 1fr))`;
+
+          const frag = document.createDocumentFragment();
+          for (let r = 0; r < this.gridSize; r++) {
+            for (let c = 0; c < this.gridSize; c++) {
+              const cell = this.board[r][c];
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = `mine-cell ${cellPx} bg-slate-700/90 hover:bg-slate-600 flex items-center justify-center font-mono font-bold leading-none focus:outline-none`;
+              btn.setAttribute('aria-label', `Fila ${r + 1}, Columna ${c + 1}`);
+
+              btn.addEventListener('click', () => this.handleCellClick(r, c));
+              btn.addEventListener('contextmenu', e => {
+                e.preventDefault();
+                this.toggleFlag(r, c);
+              });
+
+              cell.el = btn;
+              frag.appendChild(btn);
+            }
+          }
+          boardEl.appendChild(frag);
+        },
+
+        toggleFlag(r, c) {
+          if (this.gameOver) return;
+          const cell = this.board[r][c];
+          if (cell.isRevealed) return;
+
+          cell.isFlagged = !cell.isFlagged;
+          if (cell.isFlagged) {
+            this.flagsPlaced++;
+            cell.el.textContent = '🚩';
+            cell.el.classList.add('bg-slate-800');
+          } else {
+            this.flagsPlaced--;
+            cell.el.textContent = '';
+            cell.el.classList.remove('bg-slate-800');
+          }
+          this.updateMineCounter();
+        },
+
+        handleCellClick(r, c) {
+          if (this.gameOver) return;
+          if (this.flagModeTouch) {
+            this.toggleFlag(r, c);
+            return;
+          }
+
+          const cell = this.board[r][c];
+          if (cell.isFlagged || cell.isRevealed) return;
+
+          if (!this.firstClickDone) {
+            this.firstClickDone = true;
+            this.placeMines(r, c);
+            this.startTimer();
+          }
+
+          if (cell.isMine) {
+            this.triggerLoss(r, c);
+            return;
+          }
+
+          // Flood-fill iterativo (BFS) para abrir celdas vacías (0 adyacentes) sin desbordar pila en 40x40
+          this.floodFillReveal(r, c);
+          this.checkWin();
+        },
+
+        floodFillReveal(startR, startC) {
+          const queue = [[startR, startC]];
+          let head = 0;
+
+          while (head < queue.length) {
+            const [r, c] = queue[head++];
+            const cell = this.board[r][c];
+
+            if (cell.isRevealed || cell.isFlagged || cell.isMine) continue;
+
+            cell.isRevealed = true;
+            this.revealedCount++;
+
+            cell.el.classList.remove('bg-slate-700/90', 'hover:bg-slate-600');
+            cell.el.classList.add('revealed', 'bg-slate-900/95');
+
+            if (cell.adjacent > 0) {
+              cell.el.textContent = cell.adjacent;
+              cell.el.classList.add(`num-${cell.adjacent}`);
+            } else {
+              // Expandir a los 8 vecinos
+              for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                  if (dr === 0 && dc === 0) continue;
+                  const nr = r + dr;
+                  const nc = c + dc;
+                  if (nr >= 0 && nr < this.gridSize && nc >= 0 && nc < this.gridSize) {
+                    const neighbor = this.board[nr][nc];
+                    if (!neighbor.isRevealed && !neighbor.isFlagged && !neighbor.isMine) {
+                      queue.push([nr, nc]);
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+
+        triggerLoss(boomR, boomC) {
+          this.gameOver = true;
+          this.stopTimer();
+
+          // Revelar todas las minas
+          for (let r = 0; r < this.gridSize; r++) {
+            for (let c = 0; c < this.gridSize; c++) {
+              const cell = this.board[r][c];
+              if (cell.isMine) {
+                cell.el.classList.remove('bg-slate-700/90', 'hover:bg-slate-600');
+                if (r === boomR && c === boomC) {
+                  cell.el.classList.add('bg-rose-600', 'text-white');
+                } else {
+                  cell.el.classList.add('bg-slate-800');
+                }
+                cell.el.textContent = '💣';
+              }
+            }
+          }
+
+          const banner = document.getElementById('mineStatusBanner');
+          banner.className = 'mb-4 rounded-xl p-3.5 text-sm font-medium flex items-center justify-between gap-3 bg-rose-500/15 border border-rose-500/40 text-rose-200';
+          document.getElementById('mineStatusText').textContent =
+            `💥 ¡Detonaste una mina en (${boomR + 1}, ${boomC + 1})! Tiempo: ${this.timerSeconds}s.`;
+        },
+
+        checkWin() {
+          const totalSafeCells = this.gridSize * this.gridSize - this.mineCount;
+          if (this.revealedCount >= totalSafeCells) {
+            this.gameOver = true;
+            this.stopTimer();
+
+            // Marcar banderas restantes
+            for (let r = 0; r < this.gridSize; r++) {
+              for (let c = 0; c < this.gridSize; c++) {
+                const cell = this.board[r][c];
+                if (cell.isMine && !cell.isFlagged) {
+                  cell.el.textContent = '🚩';
+                }
+              }
+            }
+            this.flagsPlaced = this.mineCount;
+            this.updateMineCounter();
+
+            const banner = document.getElementById('mineStatusBanner');
+            banner.className = 'mb-4 rounded-xl p-3.5 text-sm font-medium flex items-center justify-between gap-3 bg-emerald-500/15 border border-emerald-500/40 text-emerald-200';
+            document.getElementById('mineStatusText').textContent =
+              `🏆 ¡Victoria! Despejaste el tablero ${this.gridSize}×${this.gridSize} con ${this.mineCount} minas en ${this.timerSeconds}s.`;
+          }
+        }
+      };
+
+      // =====================================================================
+      // 10. BENCHMARK PARA INFORME DE PRUEBAS (n = 4, 5, 8, 10, 12, 16, 20)
+      // =====================================================================
+      function runBenchmarkModal() {
+        const testNs = [4, 5, 8, 10, 12, 16, 20];
+        const oddRule = state.oddOppositeRule;
+        dom.benchmarkCriteriaLabel.textContent =
+          oddRule === 'even_only'
+            ? 'Opción A: Solo n par tiene silla opuesta (k=3 en par, k=2 en impar)'
+            : 'Opción B: En n impar hay 2 sillas centrales opuestas (k=3 en par, k=4 en impar)';
+
+        dom.benchmarkTableBody.innerHTML = '';
+
+        testNs.forEach(n => {
+          const fSeats = Combinatorics.getForbiddenSeatIndices(n, oddRule);
+          const k = fSeats.size;
+
+          const t0 = performance.now();
+          const c0 = Combinatorics.countValidArrangements(n, 0, fSeats);
+          const c1 = Combinatorics.countValidArrangements(n, 1, fSeats);
+          const c2 = Combinatorics.countValidArrangements(n, 2, fSeats);
+          const t1 = performance.now();
+          const o1Time = (t1 - t0).toFixed(4);
+
+          // Para n <= 10 medir backtracking real con 2 prohibidos
+          let btTimeStr = 'Omitido (n ≥ 12)';
+          if (n <= 10) {
+            const mockRoles = OFFICIAL_ROLES.slice(0, n);
+            const mockForbidden = new Set([1, 2]);
+            const bt0 = performance.now();
+            let countCheck = 0;
+            for (const _ of Combinatorics.backtrackGenerator(mockRoles, mockForbidden, fSeats)) {
+              countCheck++;
+            }
+            const bt1 = performance.now();
+            btTimeStr = `${(bt1 - bt0).toFixed(2)} ms (${countCheck})`;
+          }
+
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-slate-800/50 text-slate-200';
+          tr.innerHTML = `
+            <td class="py-2 px-3 font-bold text-amber-400">${n}</td>
+            <td class="py-2 px-3 text-rose-300">${k}</td>
+            <td class="py-2 px-3 text-slate-300">${formatBigIntEs(c0)}</td>
+            <td class="py-2 px-3 text-slate-300">${formatBigIntEs(c1)}</td>
+            <td class="py-2 px-3 text-emerald-300 font-semibold">${formatBigIntEs(c2)}</td>
+            <td class="py-2 px-3 text-sky-300">${o1Time} ms</td>
+            <td class="py-2 px-3 text-slate-400">${btTimeStr}</td>
+          `;
+          dom.benchmarkTableBody.appendChild(tr);
+        });
+      }
+
+      // =====================================================================
+      // 11. EXPORTACIÓN DE RESULTADOS COMO TEXTO VISIBLE (TXT)
+      // =====================================================================
+      function buildExportText() {
+        const presentRoles = getPresentRoles();
+        const n = presentRoles.length;
+        const f1Name = state.forbidden1 === -1 ? 'Ninguno' : OFFICIAL_ROLES[state.forbidden1].name;
+        const f2Name = state.forbidden2 === -1 ? 'Ninguno' : OFFICIAL_ROLES[state.forbidden2].name;
+
+        let out = `====================================================================\n`;
+        out += `PROYECTO MATEMÁTICA DISCRETA — COMISIÓN DIRECTIVA & BUSCAMINAS\n`;
+        out += `Escuela Técnica N° 1 — Monte Hermoso (6° 3ra)\n`;
+        out += `====================================================================\n\n`;
+        out += `1. PARÁMETROS DE ENTRADA:\n`;
+        out += `   - Cantidad de miembros presentes (n): ${n}\n`;
+        out += `   - Tipo de mesa: ${state.tableShape === 'round' ? 'Redonda' : 'Cuadrada'} (Presidente fijo en silla 0)\n`;
+        out += `   - Prohibido 1: ${f1Name} (${state.forbidden1 !== -1 && state.presentIds.has(state.forbidden1) ? 'PRESENTE' : 'Ausente/No aplica'})\n`;
+        out += `   - Prohibido 2: ${f2Name} (${state.forbidden2 !== -1 && state.presentIds.has(state.forbidden2) ? 'PRESENTE' : 'Ausente/No aplica'})\n`;
+        out += `   - Sillas prohibidas al Presidente F: {${Array.from(state.forbiddenSeatsSet).sort((a, b) => a - b).join(', ')}}\n\n`;
+        out += `2. RESULTADO COMBINATORIO:\n`;
+        out += `   - Total de disposiciones válidas: ${formatBigIntEs(state.totalValidCount)}\n`;
+        out += `   - Tiempo de cálculo O(1): ${state.lastCalcTimeMs.toFixed(4)} ms\n\n`;
+        out += `3. MIEMBROS PRESENTES:\n`;
+        presentRoles.forEach((r, idx) => {
+          out += `   [${idx}] ${r.name}\n`;
+        });
+
+        if (state.isListingActive && state.generatedPagesCache.length > 0) {
+          const offset = (state.currentPage - 1) * state.pageSize;
+          out += `\n4. DISPOSICIONES LISTADAS (PÁGINA ${state.currentPage}):\n`;
+          state.generatedPagesCache.forEach((arr, idx) => {
+            const labels = arr.map((r, sIdx) => `${sIdx}:${r.short}`).join(' | ');
+            out += `   #${offset + idx + 1}: ${labels}\n`;
+          });
+        }
+
+        return out;
+      }
+
+      // =====================================================================
+      // 12. SINCRONIZACIÓN DE EVENTOS Y NAVEGACIÓN DE PESTAÑAS
+      // =====================================================================
+      function switchTab(tabName) {
+        if (tabName === 'combinatorics') {
+          dom.viewCombinatorics.classList.remove('hidden');
+          dom.viewMinesweeper.classList.add('hidden');
+          dom.tabCombinatorics.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800 text-amber-400 shadow cursor-pointer';
+          dom.tabMinesweeper.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer';
+        } else {
+          dom.viewCombinatorics.classList.add('hidden');
+          dom.viewMinesweeper.classList.remove('hidden');
+          dom.tabMinesweeper.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 bg-slate-800 text-emerald-400 shadow cursor-pointer';
+          dom.tabCombinatorics.className = 'flex-1 py-2 px-3 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-2 text-slate-400 hover:text-slate-200 cursor-pointer';
+        }
+      }
+
+      function onConfigChanged() {
+        const n = state.presentIds.size;
+        dom.presentCountBadge.textContent = String(n);
+        dom.btnMinesCount.textContent = String(n);
+        dom.tabMinesBadge.textContent = `n=${n}`;
+
+        renderMembersChecklist();
+        populateForbiddenSelects();
+        updateForbiddenStatusUI();
+
+        const val = validateConfiguration();
+        showValidationBanner(val.valid, val.message);
+        if (val.valid) {
+          runCountCalculation(false);
+        }
+      }
+
+      function bindEvents() {
+        // Preajustes rápidos
+        document.querySelectorAll('.preset-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetN = parseInt(btn.dataset.preset, 10);
+            state.presentIds.clear();
+            for (let i = 0; i < targetN; i++) {
+              state.presentIds.add(i);
+            }
+            onConfigChanged();
+          });
+        });
+
+        // Toggle Modo Pruebas Informe (n=4, n=5)
+        dom.toggleBenchmarkMode.addEventListener('change', e => {
+          state.benchmarkMode = e.target.checked;
+          dom.rangeLabel.textContent = state.benchmarkMode ? '4 ≤ n ≤ 20 (Pruebas)' : '6 ≤ n ≤ 20';
+          document.querySelectorAll('.preset-btn[data-preset="4"], .preset-btn[data-preset="5"]').forEach(el => {
+            el.classList.toggle('hidden', !state.benchmarkMode);
+          });
+          onConfigChanged();
+        });
+
+        // Prohibidos 1 y 2
+        dom.forbidden1.addEventListener('change', e => {
+          state.forbidden1 = parseInt(e.target.value, 10);
+          updateForbiddenStatusUI();
+          runCountCalculation(false);
+        });
+
+        dom.forbidden2.addEventListener('change', e => {
+          state.forbidden2 = parseInt(e.target.value, 10);
+          updateForbiddenStatusUI();
+          runCountCalculation(false);
+        });
+
+        // Tipo de mesa
+        document.querySelectorAll('input[name="tableShape"]').forEach(radio => {
+          radio.addEventListener('change', e => {
+            state.tableShape = e.target.value;
+            dom.badgeTableType.textContent = `${state.tableShape === 'round' ? 'Mesa Redonda' : 'Mesa Cuadrada'} · n=${state.presentIds.size}`;
+            renderTableSVG();
+          });
+        });
+
+        // Criterio impar
+        dom.oddOppositeRule.addEventListener('change', e => {
+          state.oddOppositeRule = e.target.value;
+          runCountCalculation(false);
+        });
+
+        // Tamaño de página K
+        dom.pageSizeSelect.addEventListener('change', e => {
+          state.pageSize = parseInt(e.target.value, 10);
+          if (state.isListingActive) {
+            loadAndRenderPage(1);
+          }
+        });
+
+        // Botones de acción principales
+        dom.btnCountOnly.addEventListener('click', () => {
+          switchTab('combinatorics');
+          runCountCalculation(false);
+        });
+
+        dom.btnListArrangements.addEventListener('click', () => {
+          switchTab('combinatorics');
+          runCountCalculation(true, false);
+        });
+
+        dom.btnConfirmLargeList.addEventListener('click', () => {
+          runCountCalculation(true, true);
+        });
+
+        dom.btnPlayMinesweeper.addEventListener('click', () => {
+          const val = validateConfiguration();
+          showValidationBanner(val.valid, val.message);
+          if (!val.valid) return;
+          switchTab('minesweeper');
+          Minesweeper.init();
+        });
+
+        // Navegación de pestañas
+        dom.tabCombinatorics.addEventListener('click', () => switchTab('combinatorics'));
+        dom.tabMinesweeper.addEventListener('click', () => {
+          switchTab('minesweeper');
+          if (Minesweeper.board.length === 0 || Minesweeper.mineCount !== state.presentIds.size) {
+            Minesweeper.init();
+          }
+        });
+
+        // Paginación
+        dom.btnPrevPage.addEventListener('click', () => {
+          if (state.currentPage > 1) loadAndRenderPage(state.currentPage - 1);
+        });
+        dom.btnNextPage.addEventListener('click', () => {
+          loadAndRenderPage(state.currentPage + 1);
+        });
+
+        // Controles Buscaminas
+        document.getElementById('mineGridSizeSelect').addEventListener('change', () => Minesweeper.init());
+        document.getElementById('btnResetMinesweeper').addEventListener('click', () => Minesweeper.init());
+        document.getElementById('btnBannerRestart').addEventListener('click', () => Minesweeper.init());
+        document.getElementById('btnToggleFlagMode').addEventListener('click', () => {
+          Minesweeper.flagModeTouch = !Minesweeper.flagModeTouch;
+          const lbl = document.getElementById('flagModeLabel');
+          lbl.textContent = Minesweeper.flagModeTouch ? 'ON' : 'OFF';
+          lbl.className = Minesweeper.flagModeTouch ? 'font-bold text-amber-400' : 'font-bold text-slate-400';
+        });
+
+        // Modal Benchmark
+        dom.btnOpenBenchmark.addEventListener('click', () => {
+          runBenchmarkModal();
+          dom.modalBenchmark.classList.remove('hidden');
+        });
+        dom.btnCloseBenchmark.addEventListener('click', () => dom.modalBenchmark.classList.add('hidden'));
+        dom.btnRunBenchmark.addEventListener('click', runBenchmarkModal);
+
+        // Modal Exportación TXT
+        dom.btnOpenExport.addEventListener('click', () => {
+          dom.exportTextarea.value = buildExportText();
+          dom.copyFeedback.textContent = '';
+          dom.modalExport.classList.remove('hidden');
+        });
+        dom.btnCloseExport.addEventListener('click', () => dom.modalExport.classList.add('hidden'));
+
+        dom.btnCopyExport.addEventListener('click', () => {
+          dom.exportTextarea.select();
+          document.execCommand('copy');
+          dom.copyFeedback.textContent = '✓ Texto copiado al portapapeles';
+        });
+
+        dom.btnDownloadTxt.addEventListener('click', () => {
+          const blob = new Blob([dom.exportTextarea.value], { type: 'text/plain;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `comision_directiva_n${state.presentIds.size}.txt`;
+          a.click();
+          URL.revokeObjectURL(url);
+        });
+
+        // Cerrar modales al hacer clic fuera
+        [dom.modalBenchmark, dom.modalExport].forEach(modal => {
+          modal.addEventListener('click', e => {
+            if (e.target === modal) modal.classList.add('hidden');
+          });
+        });
+      }
+
+      // Arranque inicial
+      window.addEventListener('DOMContentLoaded', () => {
+        bindEvents();
+        onConfigChanged();
+        Minesweeper.init();
+      });
+    })();
+  </script>
+</body>
+</html>

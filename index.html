@@ -171,31 +171,13 @@ footer { color:#70839d; font-size:11px; text-align:center; padding-top:24px; }
 <body>
 <div class="app">
 
-  <!-- =====================================================
-       6. ENCABEZADO: IDENTIDAD DEL PROYECTO
-       ===================================================== -->
-  <header>
-    <div class="brand">
-      <div class="brand-mark">MD</div>
-      <div>
-        <div class="eyebrow">Escuela Técnica N°1 · Monte Hermoso</div>
-        <h1>Comisión Directiva</h1>
-      </div>
-    </div>
-    <div class="header-note">Matemática Discreta<br>6° 3ra · Demo interactiva</div>
-  </header>
-
-  <!-- =====================================================
-       7. NAVEGACIÓN ENTRE LOS DOS MÓDULOS
-       ===================================================== -->
+  <!--NAVEGACIÓN ENTRE SECCIONES -->
   <nav class="tabs" aria-label="Secciones de la aplicación">
     <button class="tab active" data-view="combinatoria">01 · Disposiciones</button>
     <button class="tab" data-view="minas">02 · Buscaminas</button>
   </nav>
 
-  <!-- =====================================================
-       8. MÓDULO COMBINATORIO: ENTRADAS Y RESTRICCIONES
-       ===================================================== -->
+  <!--entradas y restricciones -->
   <main>
     <section id="combinatoria" class="view active">
       <div class="layout">
@@ -226,9 +208,7 @@ footer { color:#70839d; font-size:11px; text-align:center; padding-top:24px; }
           <div id="validation" aria-live="polite"></div>
         </aside>
 
-        <!-- =================================================
-             9. RESULTADOS: CONTEO, MESA Y LISTADO PAGINADO
-             ================================================= -->
+        <!-- resultados dinamico -->
         <section class="panel">
           <h2>Resultado de la distribución</h2>
           <p class="sub">La mesa muestra una disposición válida. El listado permite recorrer otras distribuciones.</p>
@@ -253,9 +233,7 @@ footer { color:#70839d; font-size:11px; text-align:center; padding-top:24px; }
       </div>
     </section>
 
-    <!-- =====================================================
-         10. MÓDULO BUSCAMINAS: TABLERO 40 x 40
-         ===================================================== -->
+    <!--buscaminas 40x40-->
     <section id="minas" class="view">
       <div class="panel">
         <h2>Buscaminas de la Comisión</h2>
@@ -288,10 +266,7 @@ footer { color:#70839d; font-size:11px; text-align:center; padding-top:24px; }
 <script>
 "use strict";
 
-/* =========================================================
-   11. DATOS: LOS 20 CARGOS DE LA COMISIÓN
-   Cada integrante tiene un identificador estable y un nombre.
-   ========================================================= */
+/* LOS 20 CARGOS DE LA COMISIÓN*/
 const members = [
   "Presidente", "Vicepresidente 1", "Vicepresidente 2",
   "Secretario general", "Secretario de Actas",
@@ -313,10 +288,8 @@ let exactTotal = 0;
 const $ = id => document.getElementById(id);
 const peopleList = $("peopleList");
 
-/* =========================================================
-   12. CONSTRUCCIÓN DINÁMICA DEL FORMULARIO
-   El presidente se marca como obligatorio y no se puede quitar.
-   ========================================================= */
+/*FORMULARIO Dinamica 
+ presidente  obligatorio y no se puede quitar  (n-1)*/
 members.forEach((name, index) => {
   const label = document.createElement("label");
   label.className = "person";
@@ -339,11 +312,10 @@ function updatePresentCount() {
 }
 updatePresentCount();
 
-/* =========================================================
-   13. SELECTORES DE PERSONAS PROHIBIDAS
-   Se muestran todos los cargos, incluso si están ausentes.
-   Los ausentes no afectan el cálculo combinatorio.
-   ========================================================= */
+/*RESTRICCIONES:
+  Se muestran todos los cargos, incluso si están ausentes.
+   Los **ausentes** no afectan el cálculo combinatorio.
+    */
 function populateForbiddenSelect(select) {
   members.forEach((name, index) => {
     if (index === 0) return;
@@ -412,12 +384,13 @@ function countArrangements(n, forbiddenCount) {
 }
 
 /* =========================================================
-   16. BACKTRACKING: GENERACIÓN DE DISPOSICIONES
+   GENERACIÓN DE DISPOSICIONES(backtracking)
    Construye una disposición de izquierda a derecha.
-   Descarta inmediatamente una opción si la persona prohibida
-   intenta ocupar una posición no permitida.
-   Se limita la demo a 5000 resultados para evitar congelar
-   el navegador; el conteo exacto no tiene ese límite.
+   Descarta inmediatamente una opción si la persona prohibida (restriccions)
+   intenta ocupar una posición no permitida
+   Se limita a 5000 resultados para evitar congelar
+   el navegador
+   **el conteo exacto no tiene ese limite**
    ========================================================= */
 function generateArrangements(present, forbidden, limit) {
   const n = present.length;
@@ -449,11 +422,10 @@ function generateArrangements(present, forbidden, limit) {
   return { result, truncated: stopped };
 }
 
-/* =========================================================
-   17. VISUALIZACIÓN DE LA MESA
+/* VISUALIZACIÓN DE LA MESA
    Convierte cada posición de la disposición en coordenadas
-   alrededor de un círculo o rectángulo.
-   ========================================================= */
+   alrededor de un círculo o rectángulo.*/
+   
 function renderTable(arrangement, type, forbidden) {
   const shape = $("tableShape");
   shape.className = `table-shape ${type}`;
@@ -486,10 +458,11 @@ function renderTable(arrangement, type, forbidden) {
   });
 }
 
-/* =========================================================
-   18. RESULTADOS Y PAGINACIÓN
-   El cálculo exacto se muestra por separado del listado limitado.
-   ========================================================= */
+/* 
+resultado dinamico 
+   El cálculo exacto se muestra por separado del listado limitado.*/
+   
+   
 function runCalculation(shouldList) {
   const config = readConfiguration();
   if (!config) return;
@@ -552,7 +525,7 @@ $("prevPage").addEventListener("click", () => { currentPage--; renderPage(); });
 $("nextPage").addEventListener("click", () => { currentPage++; renderPage(); });
 
 /* =========================================================
-   19. NAVEGACIÓN: CAMBIO ENTRE COMBINATORIA Y BUSCAMINAS
+   CAMBIO ENTRE COMBINATORIA Y BUSCAMINAS
    ========================================================= */
 document.querySelectorAll(".tab").forEach(button => {
   button.addEventListener("click", () => {
@@ -562,7 +535,7 @@ document.querySelectorAll(".tab").forEach(button => {
 });
 
 /* =========================================================
-   20. BUSCAMINAS: ESTADO DEL JUEGO Y GENERACIÓN DEL TABLERO
+  BUSCAMINAS: ESTADO DEL JUEGO Y GENERACIÓN DEL TABLERO
    El tablero se guarda como una matriz de objetos.
    Las minas se ubican aleatoriamente sin reemplazo.
    ========================================================= */
@@ -601,7 +574,7 @@ function placeMines(count) {
 }
 
 /* =========================================================
-   21. RENDER DEL TABLERO
+   RENDER DEL TABLERO
    Se crea un botón por casilla. La clase CSS refleja su estado.
    ========================================================= */
 function renderBoard() {
@@ -632,11 +605,10 @@ function renderBoard() {
   $("mineRemaining").textContent=Math.max(0,mineCount-flags);
 }
 
-/* =========================================================
-   22. MECÁNICA: ABRIR CASILLAS Y FLOOD-FILL
+/*
    Se usa una cola iterativa para evitar desbordamiento de pila.
    Las casillas con números detienen la expansión.
-   ========================================================= */
+    */
 function openCell(row,col) {
   if (gameOver) return;
   const cell=board[row][col];
@@ -687,7 +659,7 @@ function revealAllMines() {
 }
 
 /* =========================================================
-   23. INICIAR PARTIDA
+ INICIAR PARTIDA
    La cantidad de minas se toma de la cantidad de integrantes
    presentes al momento de pulsar "Nuevo tablero".
    ========================================================= */
@@ -713,7 +685,7 @@ function startGame() {
 $("newGame").addEventListener("click",startGame);
 
 /* =========================================================
-   24. INICIALIZACIÓN
+  INICIALIZACIÓN
    Calcula una primera distribución de muestra al cargar.
    El Buscaminas se genera cuando el usuario lo solicita.
    ========================================================= */
